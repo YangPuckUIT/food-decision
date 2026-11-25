@@ -1,8 +1,8 @@
 export const categories = [
-  ['noodle-soup', 'Mì & bún'], ['rice', 'Cơm'], ['fast-food', 'Ăn nhanh'],
-  ['hotpot-grill', 'Lẩu & nướng'], ['street-snack', 'Ăn vặt'], ['other', 'Khác'],
+  ['noodle-soup', 'Noodle Soup'], ['rice', 'Rice'], ['fast-food', 'Fast Food'],
+  ['hotpot-grill', 'Hotpot & Grill'], ['street-snack', 'Street Snack'], ['other', 'Other'],
 ]
-export const categoryLabel = category => categories.find(([key]) => key === category)?.[1] || category || 'Chưa phân loại'
+export const categoryLabel = category => categories.find(([key]) => key === category)?.[1] || category || 'Uncategorized'
 export const formatPrice = value => Number(value).toLocaleString('vi-VN') + 'đ'
 export const reasons = {
   CATEGORY_MATCH: 'Đúng loại món yêu thích', SPICY_MATCH: 'Đúng độ cay', SPICY_CLOSE: 'Gần độ cay mong muốn',

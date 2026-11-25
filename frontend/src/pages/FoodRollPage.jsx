@@ -1,38 +1,87 @@
-import BudgetPanel from '../components/BudgetPanel'
-import FoodCard from '../components/FoodCard'
-import PageHeading from '../components/PageHeading'
-import StatusPanel from '../components/StatusPanel'
-import Landmark from '../components/Landmark'
-import Icon from '../components/Icon'
 import FoodRollOverlay from '../components/FoodRollOverlay'
 import useFoodRoll from '../hooks/useFoodRoll'
 import useSessionState from '../hooks/useSessionState'
 import { budgetDraft } from '../state/session'
-import { formatPrice } from '../foodPresentation'
+import { categoryLabel, formatPrice } from '../foodPresentation'
 import './FoodRollPage.css'
 
-export default function FoodRollPage({ onHome }) {
-  const { status, setStatus, restored, food, error, overlayOpen, skipped, runId, inFlight, roll, skip, finishAnimation, closeOverlay } = useFoodRoll()
-  const [budget, setBudget] = useSessionState('roll:budget', 50000, budgetDraft)
-  const rollFood = (nextBudget = budget) => roll(nextBudget)
+const MIN = 20000
+const MAX = 300000
+const STEP = 5000
+const PRESETS = [30000, 50000, 100000, 200000]
 
-  const showResult = food && (status === 'result' || status === 'budget')
-  const announcement = status === 'result' ? `Món được chọn: ${food.name}, ${formatPrice(food.price)}`
-    : { rolling: 'Đang gọi vận may', waiting: 'Đang tìm món' }[status] || ''
-  return <main id="main-content" className="food-roll page-container">
-    <PageHeading place="Tháp Sao Băng" title="Để vận may chọn món" description="Đặt mức chi tối đa. Sao băng sẽ chọn một món trong ngân sách." onHome={onHome} />
-    <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">{overlayOpen ? '' : announcement}</p>
-    <div className="roll-layout">
-      <aside className="roll-budget"><Landmark name="roll" /><h2>Ngân sách mỗi người</h2><p className="roll-budget__amount">{formatPrice(budget)}</p><p>Giá món được chọn sẽ không vượt mức này.</p><button type="button" className="text-button" disabled={inFlight} onClick={() => setStatus('budget')}><Icon name="coin" />Đổi ngân sách</button></aside>
-      <section className="roll-stage" aria-label="Kết quả Food Roll" aria-busy={inFlight}>
-        {(overlayOpen || status === 'idle' || (status === 'budget' && !food)) && <div className="roll-intro"><Icon name="star" /><h2>Sẵn sàng tìm món?</h2><p>Chọn ngân sách rồi thử vận may của bạn.</p><button type="button" className="button button--primary" disabled={inFlight || overlayOpen} onClick={() => setStatus('budget')}><Icon name="star" />Chọn ngân sách và roll</button></div>}
-        {inFlight && !overlayOpen && <StatusPanel title="Đang tìm món">Yêu cầu đang được xử lý.</StatusPanel>}
-        {status === 'error' && !overlayOpen && <><StatusPanel kind="error" title="Chưa thể chọn món" onRetry={() => rollFood()}>{error}</StatusPanel><button type="button" className="text-button" onClick={() => setStatus('budget')}>Đổi ngân sách</button></>}
-        {status === 'empty' && !overlayOpen && <StatusPanel title="Chưa có món trong ngân sách"><p>Không tìm thấy món có giá tối đa {formatPrice(budget)}.</p><button type="button" className="button button--primary" onClick={() => setStatus('budget')}>Tăng ngân sách</button></StatusPanel>}
-        {showResult && !overlayOpen && <div className="roll-result" data-roll-outcome>{restored && <p className="restored-note">Kết quả lần trước. Bạn có thể Roll lại.</p>}<div className="result-heading"><Icon name="check" /><h2>Món được chọn</h2></div><FoodCard key={food._id} food={food}>{food.description && <p className="roll-result__description">{food.description}</p>}</FoodCard><div className="food-roll__actions"><button type="button" className="button button--primary" onClick={() => rollFood()}><Icon name="refresh" />Roll lại</button><button type="button" className="button button--secondary" onClick={() => setStatus('budget')}>Đổi ngân sách</button></div></div>}
-      </section>
+// Star Tower: pick a budget, call a shooting star, get one random dish within budget.
+// All API + timing logic lives in useFoodRoll; this file is only the page layout.
+export default function FoodRollPage({ onHome }) {
+  const { status, restored, food, error, overlayOpen, skipped, runId, inFlight, roll, skip, finishAnimation, closeOverlay } = useFoodRoll()
+  const [stored, setBudget] = useSessionState('roll:budget', 50000, budgetDraft)
+  const budget = Math.min(MAX, Math.max(MIN, Number(stored) || 50000))
+
+  return (
+    <main id="main-content" className="st">
+      <div className="st-book">
+        <section className="st-page st-page--left">
+          <button type="button" className="st-link st-back" onClick={onHome}>← Back to the map</button>
+          <h1 tabIndex={-1} data-page-title>Star Tower</h1>
+          <p className="st-lead">Set your budget. Let a falling star decide.</p>
+          <img className="st-art" src="/images/art/spot-windmill.webp" alt="" />
+
+          <label className="st-budget-label" htmlFor="st-budget">
+            <span>Budget per person</span>
+            <span className="st-money">{formatPrice(budget)}</span>
+          </label>
+          <input id="st-budget" type="range" min={MIN} max={MAX} step={STEP} value={budget} disabled={inFlight}
+            onChange={event => setBudget(Number(event.target.value))} />
+          <div className="st-presets" role="group" aria-label="Quick budgets">
+            {PRESETS.map(value => (
+              <button type="button" key={value} className="st-chip" aria-pressed={budget === value} disabled={inFlight} onClick={() => setBudget(value)}>{value / 1000}k</button>
+            ))}
+          </div>
+
+          <button type="button" className="st-btn st-call" disabled={inFlight || overlayOpen} onClick={() => roll(budget)}>Call a shooting star</button>
+        </section>
+
+        <section className="st-page st-page--right" aria-live="polite">
+          {food ? (
+            <>
+              <h2>{restored ? 'Your last star' : 'The star chose'}</h2>
+              <div className="st-polaroid">
+                <span className="st-tape" />
+                <Photo food={food} />
+                <b>{food.name}</b>
+                <span className="st-meta">{categoryLabel(food.category)} · {formatPrice(food.price)}</span>
+              </div>
+              {food.description && <p className="st-note">“{food.description}”</p>}
+              <button type="button" className="st-link" disabled={inFlight} onClick={() => roll(budget)}>Roll again with {formatPrice(budget)}</button>
+            </>
+          ) : (
+            <>
+              <h2>How the tower works</h2>
+              <ol className="st-steps">
+                <li>Slide to the most you want to spend.</li>
+                <li>Call the star. It falls for about three seconds.</li>
+                <li>It lands on one dish that fits your budget.</li>
+              </ol>
+              <div className="st-empty"><span className="st-ball" aria-hidden="true">✦</span><p>No star has fallen yet.</p></div>
+            </>
+          )}
+        </section>
+      </div>
+
+      {overlayOpen && (
+        <FoodRollOverlay status={status} food={food} error={error} budget={budget} skipped={skipped} runId={runId}
+          onSkip={skip} onClose={closeOverlay} onComplete={finishAnimation} onRetry={() => roll(budget)} />
+      )}
+    </main>
+  )
+}
+
+// Food photo with a first-letter fallback (most dishes have no photo yet).
+export function Photo({ food, className = '' }) {
+  return (
+    <div className={`st-photo ${className}`} aria-hidden="true">
+      <b>{food.name.charAt(0)}</b>
+      {food.imageUrl && <img src={food.imageUrl} alt="" onError={event => { event.currentTarget.remove() }} />}
     </div>
-    {status === 'budget' && <BudgetPanel budget={budget} onChange={setBudget} onCancel={() => setStatus(food ? 'result' : 'idle')} onConfirm={rollFood} />}
-    {overlayOpen && <FoodRollOverlay status={status} food={food} error={error} budget={budget} skipped={skipped} runId={runId} onSkip={skip} onClose={closeOverlay} onComplete={finishAnimation} onRetry={() => rollFood()} />}
-  </main>
+  )
 }
