@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import FoodRollPage from './pages/FoodRollPage'
 import KingdomMap from './pages/KingdomMap'
 import Workspace from './pages/Workspace'
+import WelcomePage from './pages/WelcomePage'
 import Icon from './components/Icon'
 import { AnimatePresence, MotionConfig, motion, useReducedMotion } from 'motion/react'
 import { useLocationSearch, modeFromSearch, updateRoute } from './state/navigation'
@@ -44,7 +45,7 @@ export default function App() {
         if (title) { title.focus({ preventScroll: true }); pendingNavigation.current = false }
       }
     }}>
-    {mode === 'home' ? <KingdomMap onNavigate={navigate} /> : mode === 'roll' ? <FoodRollPage onHome={() => navigate('home')} /> : <Workspace key={mode} mode={mode} onHome={() => navigate('home')} />}
+    {mode === 'welcome' ? <WelcomePage onNavigate={navigate} /> : mode === 'home' ? <KingdomMap onNavigate={navigate} /> : mode === 'roll' ? <FoodRollPage onHome={() => navigate('home')} /> : <Workspace key={mode} mode={mode} onHome={() => navigate('home')} />}
     </motion.div></AnimatePresence>
     <footer className="site-footer"><Icon name="bowl" /><span>Vương quốc Ăn Gì</span></footer>
   </div></MotionConfig>
