@@ -1,69 +1,123 @@
-import { useRef } from 'react'
-import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react'
-import Icon from '../components/Icon'
-import Landmark from '../components/Landmark'
-import KingdomMapScene from '../components/KingdomMapScene'
-import { SPOTS } from '../state/kingdomSpots'
+import { useEffect, useRef, useState } from 'react'
 import './KingdomMap.css'
 
-const destinations = [
-  { key: 'roll', title: 'Tháp Sao Băng', action: 'Food Roll', description: 'Chọn ngân sách, để vận may chọn món.' },
-  { key: 'oracle', title: 'Lều Tiên Tri', action: 'Gợi ý theo khẩu vị', description: 'Nhận ba gợi ý cùng lý do phù hợp.' },
-  { key: 'group', title: 'Quán Bàn Tròn', action: 'Quyết định nhóm', description: 'Gom món, lọc theo điều kiện của cả nhóm.' },
-  { key: 'codex', title: 'Thư Viện Codex', action: 'Khám phá món', description: 'Tìm trong thực đơn và xem từng món.' },
+// Every place on the map. l/t/w are percentages of the map box; ar = image height / width.
+// `mode` is the page it opens (see state/navigation.js). Town Square has no page: it is the guide.
+const PLACES = [
+  { art: 'tent', name: "Oracle's Tent", sub: 'Tell me what I like', mode: 'oracle', l: 13.09, t: 5.5, w: 16.04, ar: 1.094, kind: 'Recommendation', cta: 'Enter the tent', text: 'Tell the Oracle your budget, cravings, spice and hunger. The crystal ball names your three best dishes and tells you why.' },
+  { art: 'tavern', name: 'Round Table', sub: 'Decide as a group', mode: 'group', l: 71.48, t: -4.97, w: 14.88, ar: 1.599, kind: 'Group decision', cta: 'Take a seat', text: 'Eating with friends? Everyone puts a dish on the table, the table kicks off what doesn’t fit, then rolls to pick the winner.' },
+  { art: 'pavilion', name: 'Town Square', sub: 'Not sure? Start here', mode: null, guide: true, l: 40.82, t: 21.68, w: 18.39, ar: 1.204, kind: 'Visitor’s guide', text: 'Not sure where to go? Pick what fits you right now and the road will take you there.' },
+  { art: 'library', name: 'Library', sub: 'Browse every dish', mode: 'codex', l: 13.67, t: 46.94, w: 16.72, ar: 1.388, kind: 'Explore', cta: 'Open the Library', text: 'Every dish in the kingdom, recorded like creatures in a field guide. Search, filter and read their field notes.' },
+  { art: 'windmill', name: 'Star Tower', sub: 'Let fate decide', mode: 'roll', l: 73.48, t: 36.59, w: 16.21, ar: 1.773, kind: 'Food roll', cta: 'Climb the tower', text: 'Can’t decide at all? Set your budget, call a shooting star, and let fate pick one dish for you.' },
 ]
 
+// Town Square's guide: a situation → the place that fits it.
+const GUIDE = [
+  ['roll', 'I’m alone and can’t choose anything'],
+  ['oracle', 'I know what I like, suggest something'],
+  ['group', 'I’m eating with friends'],
+  ['codex', 'I just want to look around'],
+]
+
+const HEIGHT_PER_WIDTH = 1.6 // map box is 16:10, so 1% of width = 1.6% of height
+const indexOfMode = mode => PLACES.findIndex(p => p.mode === mode)
+// Bottom-centre of a building, in % of the map box: where its road starts.
+const baseOf = p => [p.l + p.w / 2, p.t + p.w * p.ar * HEIGHT_PER_WIDTH * 0.86]
+
 export default function KingdomMap({ onNavigate }) {
-  const reduced = useReducedMotion()
-  const finePointer = useRef(typeof window !== 'undefined' && window.matchMedia('(hover: hover) and (pointer: fine)').matches)
-  const mx = useMotionValue(0)
-  const my = useMotionValue(0)
-  const sx = useSpring(mx, { stiffness: 55, damping: 18 })
-  const sy = useSpring(my, { stiffness: 55, damping: 18 })
-  const farX = useTransform(sx, [-1, 1], [-5, 5])
-  const farY = useTransform(sy, [-1, 1], [-4, 4])
-  const midX = useTransform(sx, [-1, 1], [-9, 9])
-  const midY = useTransform(sy, [-1, 1], [-7, 7])
-  const pinX = useTransform(sx, [-1, 1], [-13, 13])
-  const pinY = useTransform(sy, [-1, 1], [-10, 10])
+  const [open, setOpen] = useState(null) // index of the place being introduced, or null
+  const panelRef = useRef(null)
+  const lastSpot = useRef(null)
 
-  function onPointerMove(event) {
-    if (reduced || !finePointer.current) return
-    const rect = event.currentTarget.getBoundingClientRect()
-    mx.set(((event.clientX - rect.left) / rect.width) * 2 - 1)
-    my.set(((event.clientY - rect.top) / rect.height) * 2 - 1)
+  const hub = PLACES.find(p => p.guide)
+  const [hx, hy] = baseOf(hub)
+
+  // Zoom: move the map so the chosen building sits left of the panel (or on top, on phones).
+  let zoom
+  if (open !== null) {
+    const p = PLACES[open]
+    const cx = p.l + p.w / 2
+    const cy = p.t + p.w * p.ar * HEIGHT_PER_WIDTH * 0.55
+    const narrow = window.innerWidth <= 860
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    zoom = reduce ? undefined : { transformOrigin: `${cx}% ${cy}%`, transform: `translate(${(narrow ? 50 : 32) - cx}%, ${(narrow ? 50 : 52) - cy}%) scale(${narrow ? 1.5 : 1.7})` }
   }
-  function onPointerLeave() { mx.set(0); my.set(0) }
 
-  return <main id="main-content" className="home page-container">
-    <header className="home-heading">
-      <h1 tabIndex="-1" data-page-title>Hôm nay ăn gì?</h1>
-      <p>Chọn nhanh một món, tìm theo khẩu vị hoặc cùng bạn bè quyết định — bốn vùng của vương quốc đang chờ trên bản đồ.</p>
-    </header>
-    <section className="kingdom-map" aria-label="Bản đồ vương quốc — bốn cách chọn món">
-      <div className="map-frame" onPointerMove={onPointerMove} onPointerLeave={onPointerLeave}>
-        <motion.div className="map-scene" initial={{ opacity: 0, scale: reduced ? 1 : .985 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: reduced ? 0 : .5, ease: 'easeOut' }}>
-          <KingdomMapScene farX={farX} farY={farY} midX={midX} midY={midY} />
-        </motion.div>
-        <div className="destinations">
-          {destinations.map(({ key, title, action, description }, index) => {
-            const spot = SPOTS[key]
-            return <motion.button type="button" key={key} className={`destination destination--${key}`}
-              style={{ '--spot-x': `${spot.x}%`, '--spot-y': `${spot.y}%`, x: reduced ? 0 : pinX, y: reduced ? 0 : pinY }}
-              initial={{ opacity: 0, y: reduced ? 0 : 18, scale: reduced ? 1 : .88 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={reduced ? { duration: 0 } : { delay: .3 + index * .1, type: 'spring', stiffness: 300, damping: 22 }}
-              onClick={() => onNavigate(key)}>
-              <span className="destination__pin"><Landmark name={key} /></span>
-              <span className="destination__card">
-                <span className="destination__title">{title}</span>
-                <span className="destination__action">{action}<Icon name="arrow" /></span>
-                <span className="destination__description">{description}</span>
-              </span>
-            </motion.button>
-          })}
+  function openPlace(i, event) {
+    if (event && open === null) lastSpot.current = event.currentTarget
+    setOpen(i)
+  }
+  function close() {
+    setOpen(null)
+    if (lastSpot.current) lastSpot.current.focus({ preventScroll: true })
+  }
+
+  // When the panel opens or changes, move keyboard focus into it. Esc closes it.
+  useEffect(() => {
+    if (open === null) return
+    panelRef.current?.querySelector('button')?.focus({ preventScroll: true })
+    const onKey = event => { if (event.key === 'Escape') { event.preventDefault(); setOpen(null) } }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [open])
+
+  const place = open !== null ? PLACES[open] : null
+
+  return (
+    <main id="main-content" className="km">
+      <div className="km-sheet"><div className="km-paper">
+        <header className="km-head">
+          <span className="km-kick">The Kingdom Map</span>
+          <h1 tabIndex={-1} data-page-title>Where to today?</h1>
+          <p>Pick a place to visit. Not sure? Start at the Town Square in the middle.{' '}
+            <button type="button" className="km-link" onClick={() => onNavigate('welcome')}>What is this place?</button></p>
+        </header>
+
+        <div className={`km-view ${open !== null ? 'is-zoomed' : ''}`}>
+          <div className="km-art" style={zoom} role="group" aria-label="Kingdom map">
+            <svg className="km-roads" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              {PLACES.filter(p => !p.guide).map(p => {
+                const [bx, by] = baseOf(p)
+                return <path key={p.art} vectorEffect="non-scaling-stroke" d={`M${hx} ${hy} Q${(bx + hx) / 2} ${Math.max(by, hy) + 6} ${bx} ${by}`} />
+              })}
+            </svg>
+            {PLACES.map((p, i) => (
+              <button type="button" key={p.art} className={`km-spot ${open === i ? 'is-on' : ''}`}
+                style={{ left: `${p.l}%`, top: `${p.t}%`, width: `${p.w}%`, zIndex: i + 1, animationDelay: `${0.15 + i * 0.12}s` }}
+                aria-label={`${p.name}, ${p.sub}`} onClick={event => openPlace(i, event)}>
+                <img src={`/images/art/spot-${p.art}.webp`} alt="" draggable="false" />
+                <span className="km-sign">{p.name}</span>
+              </button>
+            ))}
+          </div>
+
+          {place && (
+            <aside className="km-intro" ref={panelRef} role="dialog" aria-modal="false" aria-labelledby="km-intro-title" key={place.art}>
+              <img src={`/images/art/spot-${place.art}.webp`} alt="" />
+              <span className="km-kind">{place.kind}</span>
+              <h2 id="km-intro-title">{place.name}</h2>
+              <p>{place.text}</p>
+              {place.guide && (
+                <div className="km-guide">
+                  {GUIDE.map(([mode, label]) => {
+                    const k = indexOfMode(mode)
+                    return (
+                      <button type="button" className="km-option" key={mode} onClick={() => openPlace(k)}>
+                        <img src={`/images/art/spot-${PLACES[k].art}.webp`} alt="" />
+                        <span><b>{label}</b><small>→ {PLACES[k].name}</small></span>
+                      </button>
+                    )
+                  })}
+                </div>
+              )}
+              <div className="km-acts">
+                {place.mode && <button type="button" className="km-btn" onClick={() => onNavigate(place.mode)}>{place.cta}</button>}
+                <button type="button" className="km-link" onClick={close}>← Back to the map</button>
+              </div>
+            </aside>
+          )}
         </div>
-      </div>
-    </section>
-  </main>
+      </div></div>
+    </main>
+  )
 }
