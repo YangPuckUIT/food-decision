@@ -1,4 +1,5 @@
 import FoodRollOverlay from '../components/FoodRollOverlay'
+import FoodPhoto from '../components/FoodPhoto'
 import useFoodRoll from '../hooks/useFoodRoll'
 import useSessionState from '../hooks/useSessionState'
 import { budgetDraft } from '../state/session'
@@ -47,7 +48,7 @@ export default function FoodRollPage({ onHome }) {
               <h2>{restored ? 'Your last star' : 'The star chose'}</h2>
               <div className="st-polaroid">
                 <span className="st-tape" />
-                <Photo food={food} />
+                <FoodPhoto food={food} />
                 <b>{food.name}</b>
                 <span className="st-meta">{categoryLabel(food.category)} · {formatPrice(food.price)}</span>
               </div>
@@ -73,15 +74,5 @@ export default function FoodRollPage({ onHome }) {
           onSkip={skip} onClose={closeOverlay} onComplete={finishAnimation} onRetry={() => roll(budget)} />
       )}
     </main>
-  )
-}
-
-// Food photo with a first-letter fallback (most dishes have no photo yet).
-export function Photo({ food, className = '' }) {
-  return (
-    <div className={`st-photo ${className}`} aria-hidden="true">
-      <b>{food.name.charAt(0)}</b>
-      {food.imageUrl && <img src={food.imageUrl} alt="" onError={event => { event.currentTarget.remove() }} />}
-    </div>
   )
 }

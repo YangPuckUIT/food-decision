@@ -1,23 +1,30 @@
 import { useEffect, useRef } from 'react'
-import { Photo } from '../pages/FoodRollPage'
+import FoodPhoto from './FoodPhoto'
 import { categoryLabel, formatPrice } from '../foodPresentation'
 import './FoodRollOverlay.css'
 
-const FALL_MS = 3100 // matches the CSS timeline below (star falls, flashes, rings)
-const STARS = [[8, 11], [24, 26], [41, 7], [64, 19], [79, 9], [91, 31], [16, 68], [84, 75], [55, 88], [33, 52], [70, 46], [6, 90]]
-const SPARKS = [[-180, -90], [170, -120], [220, 40], [-210, 70], [-40, -200], [60, 190], [130, 150], [-140, 160]]
+// Timeline (first roll, ~3s):           re-rolls skip the clouds (~2.4s)
+// 0.0  clouds part, a swirl opens        |
+// 0.5  a star streaks across, shards     | 0.0
+// 1.8  impact: flash, lens flare, rainbow| 1.2
+// 2.1  streaks rain down                 | 1.5
+// 2.9  the dish card flips in            | 2.3
+const FULL_MS = 2900
+const QUICK_MS = 2300 // keep in sync with --cut in FoodRollOverlay.css
+const STARS = [[8, 11], [24, 26], [41, 7], [64, 19], [79, 9], [91, 31], [16, 48], [84, 55], [55, 38], [33, 22], [70, 33], [6, 30]]
+const SHARDS = [[46, -34, 0], [92, -70, 0.08], [150, -118, 0.16], [70, -38, 0.24], [125, -84, 0.12], [190, -150, 0.2]]
+const RAIN = [[38, 0, 'blue'], [52, 0.12, 'gold'], [63, 0.05, 'blue']]
 
-// Full-screen night sky. While `status` is rolling/waiting the star falls;
-// after FALL_MS we tell the hook the animation is done (onComplete), and it shows the result.
 export default function FoodRollOverlay({ status, food, error, budget, skipped, runId, onSkip, onClose, onComplete, onRetry }) {
   const skyRef = useRef(null)
   const pending = status === 'rolling' || status === 'waiting'
   const failed = status === 'empty' || status === 'error'
+  const quick = runId > 1 // second roll onwards: shorter, no clouds
 
-  // Start the timer for each new roll. Reduced motion: no animation, finish at once.
+  // Tell the hook when the animation is over. Reduced motion: at once.
   useEffect(() => {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const timer = window.setTimeout(onComplete, reduce ? 0 : FALL_MS)
+    const timer = window.setTimeout(onComplete, reduce ? 0 : quick ? QUICK_MS : FULL_MS)
     return () => window.clearTimeout(timer)
   }, [runId]) // eslint-disable-line react-hooks/exhaustive-deps -- restart only when a new roll begins
 
@@ -37,16 +44,22 @@ export default function FoodRollOverlay({ status, food, error, budget, skipped, 
     : status === 'empty' ? `No dish under ${formatPrice(budget)}` : status === 'error' ? error : 'Calling a shooting star'
 
   return (
-    <div className={`sky ${failed ? 'sky--fizzle' : ''}`} ref={skyRef} role="dialog" aria-modal="true" aria-label="Shooting star" key={runId}>
+    <div className={`sky ${quick ? 'sky--quick' : ''} ${failed ? 'sky--fizzle' : ''}`} ref={skyRef} role="dialog" aria-modal="true" aria-label="Shooting star" key={runId}>
       <p className="sr-only" role="status" aria-live="polite">{message}</p>
       {STARS.map(([x, y], i) => <span key={i} className="sky-star" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${(i * 0.37) % 2}s` }} />)}
+      <div className="sky-horizon" aria-hidden="true" />
 
       {pending && !skipped && (
-        <div aria-hidden="true">
-          <div className="sky-meteor"><div className="sky-tail" /><div className="sky-head" /></div>
-          <div className="sky-ring" /><div className="sky-ring sky-ring--2" />
-          {SPARKS.map(([dx, dy], i) => <span key={i} className="sky-spark" style={{ '--dx': `${dx}px`, '--dy': `${dy}px` }} />)}
+        <div className="sky-show" aria-hidden="true">
+          <div className="sky-meteor">
+            <div className="sky-tail" /><div className="sky-head" />
+            {SHARDS.map(([x, y, d], i) => <span key={i} className="sky-shard" style={{ '--x': `${x}px`, '--y': `${y}px`, '--sd': `${d}s` }} />)}
+          </div>
+          <div className="sky-flare"><i /><b /><span className="sky-rainbow" /></div>
+          <div className="sky-rays" />
           <div className="sky-flash" />
+          {RAIN.map(([x, d, tone], i) => <span key={i} className={`sky-rain sky-rain--${tone}`} style={{ left: `${x}%`, '--rd': `${d}s` }} />)}
+          {!quick && <div className="sky-clouds"><span className="sky-cloud sky-cloud--l" /><span className="sky-cloud sky-cloud--r" /><span className="sky-swirl" /></div>}
         </div>
       )}
       {pending && <button type="button" className="sky-skip" onClick={onSkip}>Skip ›</button>}
@@ -56,7 +69,7 @@ export default function FoodRollOverlay({ status, food, error, budget, skipped, 
           <div className="sky-pillar" aria-hidden="true" />
           <div className="sky-card">
             <span className="st-tape" />
-            <Photo food={food} />
+            <FoodPhoto food={food} />
             <b>{food.name}</b>
             <span>{categoryLabel(food.category)} · {formatPrice(food.price)}</span>
           </div>
@@ -69,7 +82,6 @@ export default function FoodRollOverlay({ status, food, error, budget, skipped, 
 
       {failed && (
         <div className="sky-reveal">
-          <div className="sky-meteor sky-meteor--fade" aria-hidden="true"><div className="sky-tail" /><div className="sky-head" /></div>
           <p className="sky-msg">{status === 'empty' ? `The star found nothing under ${formatPrice(budget)}. Try a bigger budget.` : error}</p>
           <div className="sky-acts">
             <button type="button" className="sky-link" onClick={onClose}>Back to the tower</button>
