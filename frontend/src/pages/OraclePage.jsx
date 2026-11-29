@@ -32,6 +32,7 @@ export default function OraclePage({ onHome }) {
   const [snapshot, setSnapshot] = useSessionState('oracle:result', null, snapshotValid('oracle'))
   const [gazing, setGazing] = useState(false)
   const [error, setError] = useState('')
+  const [reading, setReading] = useState(0) // which card's prophecy is shown
   const request = useRef(null)
   useEffect(() => () => request.current?.abort(), [])
 
@@ -56,7 +57,7 @@ export default function OraclePage({ onHome }) {
     ])
     if (controller.signal.aborted) return
     if (response.error) setError(response.error.message)
-    else setSnapshot({ input: inputKey, data: response.data })
+    else { setSnapshot({ input: inputKey, data: response.data }); setReading(0) }
     setGazing(false)
   }
 
@@ -65,13 +66,8 @@ export default function OraclePage({ onHome }) {
       <div className="or-book">
         <section className="or-page or-page--left">
           <button type="button" className="or-link or-back" onClick={onHome}>← Back to the map</button>
-          <div className="or-head">
-            <img src="/images/art/spot-tent.webp" alt="" />
-            <div>
-              <h1 tabIndex={-1} data-page-title>Oracle’s Tent</h1>
-              <p className="or-quote">“Answer four questions, traveler, and the crystal ball shall reveal thy meal.”</p>
-            </div>
-          </div>
+          <h1 tabIndex={-1} data-page-title>Oracle’s Tent</h1>
+          <p className="or-quote">“Answer four questions, traveler, and the crystal ball shall reveal thy meal.”</p>
 
           <fieldset className="or-q" disabled={gazing}>
             <legend><span>I</span>How much can you spend?</legend>
@@ -101,35 +97,40 @@ export default function OraclePage({ onHome }) {
         </section>
 
         <section className="or-page or-page--right" aria-live="polite" aria-busy={gazing}>
-          {result && result.length > 0 && !gazing ? (
-            <>
-              <h2>The Oracle foresees…</h2>
-              <ol className="or-picks">
-                {result.map((item, i) => (
-                  <li key={item.food._id} className={`or-pick ${i === 0 ? 'is-top' : ''}`} style={{ '--tilt': `${[-1, 1, -0.5][i]}deg`, animationDelay: `${i * 0.15}s` }}>
-                    {i === 0 && <span className="or-tape" />}
-                    <FoodPhoto food={item.food} />
-                    <div className="or-pick-body">
-                      <div className="or-pick-top"><b>{item.food.name}</b><span className="or-score">{item.score}%</span></div>
-                      <span className="or-meta">{categoryLabel(item.food.category)} · {formatPrice(item.food.price)}</span>
-                      <p>“{prophecy(item, i)}”</p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            </>
-          ) : (
-            <div className="or-ball-wrap">
-              <h2>The crystal ball</h2>
-              <div className={`or-ball ${gazing ? 'is-gazing' : ''}`} aria-hidden="true"><i /><span className="or-stand" /></div>
-              <p className="or-ball-text">
-                {gazing ? 'The mist is moving…'
-                  : error ? <>“The spirits are silent: {error}” <button type="button" className="or-link" onClick={ask}>Ask again</button></>
-                    : result ? '“Thy purse is too light for any dish I know. Raise thy budget, traveler.”'
-                      : 'It stays clouded until you ask.'}
-              </p>
-            </div>
-          )}
+          <div className="or-between"><h2>{result?.length && !gazing ? 'The Oracle foresees…' : 'The crystal ball'}</h2></div>
+          <div className={`or-ball ${gazing ? 'is-gazing' : ''}`} aria-hidden="true"><i /><span className="or-stand" /></div>
+
+          {/* Three fortune cards: face down until the Oracle answers, then they flip one by one */}
+          <ol className="or-cards">
+            {[0, 1, 2].map(i => {
+              const item = !gazing && result ? result[i] : null
+              return (
+                <li key={i}>
+                  <button type="button" className={`or-card ${item ? 'is-up' : ''} ${item && reading === i ? 'is-reading' : ''}`} style={{ '--d': `${i * 0.18}s` }}
+                    disabled={!item} aria-label={item ? `${item.food.name}, ${item.score}% match` : 'Face-down card'} onClick={() => setReading(i)}>
+                    <span className="or-face or-back"><span>✦</span></span>
+                    <span className="or-face or-front">
+                      {item && <>
+                        <span className="or-rank">{['I', 'II', 'III'][i]}</span>
+                        <FoodPhoto food={item.food} />
+                        <b>{item.food.name}</b>
+                        <span className="or-meta">{formatPrice(item.food.price)}</span>
+                        <span className="or-score">{item.score}%</span>
+                      </>}
+                    </span>
+                  </button>
+                </li>
+              )
+            })}
+          </ol>
+
+          <div className="or-prophecy">
+            {gazing ? <p>The mist is moving…</p>
+              : error ? <p>“The spirits are silent: {error}” <button type="button" className="or-link" onClick={ask}>Ask again</button></p>
+                : result && !result.length ? <p>“Thy purse is too light for any dish I know. Raise thy budget, traveler.”</p>
+                  : result ? <><b>{result[reading].food.name} · {categoryLabel(result[reading].food.category)}</b><p>“{prophecy(result[reading], reading)}”</p><span className="or-small">Tap a card to read its prophecy.</span></>
+                    : <p>The cards lie face down until you ask.</p>}
+          </div>
         </section>
       </div>
     </main>

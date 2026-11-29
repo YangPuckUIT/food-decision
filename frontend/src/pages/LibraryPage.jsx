@@ -34,6 +34,8 @@ export default function LibraryPage({ onNavigate }) {
   const [cat, setCat] = useSessionState('codex:category', '', value => value === '' || category(value))
   const [sort, setSort] = useSessionState('codex:sort', 'none', value => SORTS.some(([key]) => key === value))
   const [openId, setOpenId] = useSessionState('codex:open', null, value => value === null || id(value))
+  // Open the first dish so the right page is never empty.
+  useEffect(() => { if (!openId && foods[0]) setOpenId(foods[0]._id) }, [foods, openId, setOpenId])
 
   const q = fold(query.trim())
   let list = foods.filter(food => (!cat || food.category === cat) && (!q || fold(food.name).includes(q)))
@@ -111,7 +113,7 @@ export default function LibraryPage({ onNavigate }) {
 
         <section className="lb-page lb-page--right" ref={detailRef} aria-live="polite">
           {!shown ? (
-            <div className="lb-empty"><img src="/images/art/spot-library.webp" alt="" /><p>Pick a dish to read its field notes.</p></div>
+            <div className="lb-empty"><p>Pick a dish to read its field notes.</p></div>
           ) : (
             <>
               <span className="lb-muted">{number(openIndex)} · {categoryLabel(shown.category)}</span>

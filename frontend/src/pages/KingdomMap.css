@@ -13,11 +13,11 @@
 .km h1, .km h2 { font-family: var(--km-display); color: var(--km-ink); font-weight: 700; }
 .km h1:focus { outline: none; }
 .km-sheet { max-width: 1180px; margin: 0 auto; padding: 14px; border-radius: 22px; background: var(--km-cover); box-shadow: 0 18px 40px rgb(0 0 0 / 45%); }
-.km-paper { border-radius: 12px; background: var(--km-paper); padding: 28px 2% 18px; }
+.km-paper { border-radius: 12px; background: var(--km-paper); padding: 20px 2% 14px; }
 
 .km-head { padding: 0 3% 8px; }
 .km-kick { font-size: 14px; letter-spacing: .16em; text-transform: uppercase; color: var(--km-faded); }
-.km-head h1 { margin: 6px 0 4px; font-size: clamp(32px, 4vw, 46px); }
+.km-head h1 { margin: 2px 0 2px; font-size: clamp(30px, 3.4vw, 42px); }
 .km-head p { color: var(--km-ink-soft); }
 
 /* Buttons: reset the global button style first */
@@ -29,9 +29,27 @@
 
 /* ---------- MAP ---------- */
 /* Keep the whole map on screen: its width follows the window height too. */
-.km-view { position: relative; overflow: hidden; width: min(100%, calc((100dvh - 340px) * 1.6)); min-width: min(100%, 560px); margin: 0 auto; padding-top: 5%; border-radius: 8px; }
+.km-view { position: relative; overflow: hidden; width: min(100%, max(760px, calc((100dvh - 220px) * 1.6))); /* fill the page width; small screens may scroll a little */ margin: 0 auto; padding-top: 5%; border-radius: 8px; }
 .kingdom--home .route-stage { background: var(--km-desk, #3a2c22); }
 .km-art { position: relative; width: 100%; aspect-ratio: 16 / 10; transition: transform var(--km-zoom-time) cubic-bezier(.3, .8, .3, 1); }
+/* Treasure-map decoration: parchment, islands, waves, compass, labels */
+.km-art { border-radius: 8px; background:
+  radial-gradient(ellipse at 50% 50%, rgb(255 248 236 / 55%) 0%, transparent 60%),
+  radial-gradient(circle at 12% 18%, rgb(154 111 76 / 10%) 0 6%, transparent 14%),
+  radial-gradient(circle at 86% 80%, rgb(154 111 76 / 9%) 0 5%, transparent 12%),
+  radial-gradient(ellipse at 50% 50%, transparent 62%, rgb(122 82 53 / 22%) 100%),
+  #efdcbf; box-shadow: inset 0 0 0 2px rgb(122 82 53 / 25%), inset 0 0 40px rgb(122 82 53 / 18%); }
+.km-deco { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.km-rhumb { stroke: rgb(122 82 53 / 13%); stroke-width: .18; }
+.km-wave { fill: none; stroke: #b9a37f; stroke-width: .35; stroke-linecap: round; }
+.km-land { fill: #f5e6d1; stroke: #a8916f; stroke-width: .35; }
+.km-coast { fill: none; stroke: #b9a37f; stroke-width: .3; stroke-dasharray: 1 1.2; }
+.km-x { stroke: var(--km-seal); stroke-width: .7; stroke-linecap: round; }
+.km-compass circle { fill: rgb(245 230 209 / 80%); stroke: #8b6a4c; stroke-width: .35; }
+.km-compass .km-compass-inner { fill: none; stroke-dasharray: .6 .8; }
+.km-compass path { fill: #9a6f4c; } .km-compass .km-compass-alt { fill: #c9b59c; }
+.km-compass text { font-family: var(--km-display); font-size: 3px; fill: #7a5235; }
+.km-region { font-family: var(--km-display); font-size: 2.6px; letter-spacing: .35px; text-transform: uppercase; fill: rgb(122 82 53 / 55%); }
 .km-roads { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .km-roads path { fill: none; stroke: var(--km-road); stroke-width: 3; stroke-dasharray: 2 11; stroke-linecap: round; }
 

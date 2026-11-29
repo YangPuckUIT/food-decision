@@ -38,7 +38,8 @@ export default function FoodRollOverlay({ status, food, error, budget, skipped, 
     sky.addEventListener('keydown', onKey)
     return () => { sky.removeEventListener('keydown', onKey); if (previous?.isConnected) previous.focus() }
   }, [])
-  useEffect(() => { skyRef.current?.querySelector('button')?.focus() }, [status])
+  // Put focus on the main button (Roll again) so Enter rolls again; fall back to the first button.
+  useEffect(() => { (skyRef.current?.querySelector('.sky-btn') || skyRef.current?.querySelector('button'))?.focus() }, [status])
 
   const message = status === 'result' ? `The star chose ${food.name}, ${formatPrice(food.price)}`
     : status === 'empty' ? `No dish under ${formatPrice(budget)}` : status === 'error' ? error : 'Calling a shooting star'

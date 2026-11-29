@@ -24,6 +24,62 @@ const indexOfMode = mode => PLACES.findIndex(p => p.mode === mode)
 // Bottom-centre of a building, in % of the map box: where its road starts.
 const baseOf = p => [p.l + p.w / 2, p.t + p.w * p.ar * HEIGHT_PER_WIDTH * 0.86]
 
+// ---------- Map decoration: a simple treasure-map look drawn in SVG ----------
+// Coordinates use a 160 × 100 box (same 16:10 shape as the map), so circles stay round.
+const U = 1.6 // 1% of map width = 1.6 units
+const roadOf = p => { const [bx, by] = baseOf(p); const [hx, hy] = baseOf(PLACES.find(q => q.guide)); return [hx, hy, (bx + hx) / 2, Math.max(by, hy) + 6, bx, by] }
+function blob(cx, cy, rx, ry, seed, bump = 0.12) {
+  const pts = []
+  for (let i = 0; i < 28; i++) {
+    const a = (i / 28) * Math.PI * 2
+    const k = 1 + bump * Math.sin(a * 3 + seed) + bump * 0.6 * Math.sin(a * 5 + seed * 2)
+    pts.push(`${(cx + Math.cos(a) * rx * k).toFixed(2)} ${(cy + Math.sin(a) * ry * k).toFixed(2)}`)
+  }
+  return `M${pts.join(' L')} Z`
+}
+const WAVES = [[8, 34], [40, 8], [60, 92], [100, 95], [140, 62], [150, 20], [6, 92], [118, 8], [36, 90]]
+const LABELS = [
+  { text: 'Noodle Sea', x: 50, y: 12, r: -4 },
+  { text: 'Spice Hills', x: 132, y: 92, r: 3 },
+  { text: 'Honey Coast', x: 14, y: 96, r: -2 },
+  { text: 'Misty Bay', x: 150, y: 46, r: 90 },
+]
+function MapDecor() {
+  const cx = 99, cy = 13 // compass
+  return (
+    <svg className="km-deco" viewBox="0 0 160 100" aria-hidden="true">
+      {/* rhumb lines from the compass, like old sea charts */}
+      {Array.from({ length: 16 }, (_, i) => { const a = (i / 16) * Math.PI * 2; return <line key={i} className="km-rhumb" x1={cx} y1={cy} x2={cx + Math.cos(a) * 220} y2={cy + Math.sin(a) * 220} /> })}
+      {/* sea waves */}
+      {WAVES.map(([x, y], i) => <path key={i} className="km-wave" d={`M${x - 3} ${y} q1.5 -1.4 3 0 t3 0`} />)}
+      {/* an island under every building */}
+      {PLACES.map((p, i) => {
+        const [bx, by] = baseOf(p)
+        const x = bx * U, y = by, rx = p.w * U * 0.62, ry = rx * 0.42
+        return (
+          <g key={p.art}>
+            <path className="km-coast" d={blob(x, y - ry * 0.35, rx * 1.16, ry * 1.2, i * 1.7)} />
+            <path className="km-land" d={blob(x, y - ry * 0.35, rx, ry, i * 1.7)} />
+          </g>
+        )
+      })}
+      {/* X marks halfway along each road */}
+      {PLACES.filter(p => !p.guide).map(p => {
+        const [x0, y0, qx, qy, x1, y1] = roadOf(p)
+        const mx = (0.25 * x0 + 0.5 * qx + 0.25 * x1) * U, my = 0.25 * y0 + 0.5 * qy + 0.25 * y1
+        return <path key={p.art} className="km-x" d={`M${mx - 1.4} ${my - 1.4} L${mx + 1.4} ${my + 1.4} M${mx + 1.4} ${my - 1.4} L${mx - 1.4} ${my + 1.4}`} />
+      })}
+      {/* compass rose */}
+      <g className="km-compass" transform={`translate(${cx} ${cy})`}>
+        <circle r="7" /><circle r="5.2" className="km-compass-inner" />
+        <path d="M0 -9 L1.6 0 L0 9 L-1.6 0 Z" /><path d="M-9 0 L0 1.6 L9 0 L0 -1.6 Z" className="km-compass-alt" />
+        <text y="-10.2" textAnchor="middle">N</text>
+      </g>
+      {LABELS.map(l => <text key={l.text} className="km-region" x={l.x} y={l.y} transform={`rotate(${l.r} ${l.x} ${l.y})`} textAnchor="middle">{l.text}</text>)}
+    </svg>
+  )
+}
+
 export default function KingdomMap({ onNavigate }) {
   const [open, setOpen] = useState(null) // index of the place being introduced, or null
   const panelRef = useRef(null)
@@ -75,6 +131,7 @@ export default function KingdomMap({ onNavigate }) {
 
         <div className={`km-view ${open !== null ? 'is-zoomed' : ''}`}>
           <div className="km-art" style={zoom} role="group" aria-label="Kingdom map">
+            <MapDecor />
             <svg className="km-roads" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
               {PLACES.filter(p => !p.guide).map(p => {
                 const [bx, by] = baseOf(p)
