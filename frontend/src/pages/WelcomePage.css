@@ -28,7 +28,7 @@
   transform: rotate(-1.5deg); transition: transform .15s ease-out, background-color .15s ease-out;
 }
 .wl .wl-btn:hover { transform: rotate(0) scale(1.03); background: rgb(168 95 62 / 14%); }
-.wl .wl-link { color: var(--wl-ink); font-family: var(--wl-hand); font-size: 21px; text-decoration: underline wavy #9b8668; text-underline-offset: 6px; padding: 6px 4px; }
+.wl .wl-link { color: var(--wl-ink); font-family: var(--wl-hand); font-size: 21px; text-decoration: none; padding: 6px 4px; }
 .wl .wl-link:hover { background: none; }
 
 .wl-sheet { background: var(--wl-cover); border-radius: 22px; padding: 14px; box-shadow: 0 18px 40px rgb(0 0 0 / 45%); }
@@ -160,3 +160,6 @@
   .wl *, .wl *::before, .wl *::after { animation: none !important; transition: none !important; }
   .wl-rv, .wl-step, .wl-parade img, .wl-hero-text, .wl-scene { opacity: 1 !important; transform: none !important; }
 }
+
+/* Link-style buttons: plain text, a straight underline only on hover */
+.wl .wl-link:hover:not(:disabled) { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 5px; }

@@ -29,7 +29,7 @@
 /* Buttons: reset the global button style first */
 .rt button { min-height: 44px; border: 0; background: none; padding: 0; border-radius: 0; box-shadow: none; color: inherit; }
 .rt button:hover:not(:disabled) { background: none; }
-.rt .rt-link { padding: 4px; color: var(--rt-ink); font-family: var(--rt-hand); font-size: 19px; text-decoration: underline wavy #9b8668; text-underline-offset: 6px; }
+.rt .rt-link { padding: 4px; color: var(--rt-ink); font-family: var(--rt-hand); font-size: 19px; text-decoration: none; }
 .rt .rt-back { align-self: flex-start; margin: -8px 0 -6px -4px; font-size: 17px; }
 .rt .rt-btn { min-height: 52px; padding: 0 24px; border: 3px double var(--rt-seal); border-radius: 4px; background: rgb(168 95 62 / 7%); color: var(--rt-seal); font-family: var(--rt-display); font-size: 18px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; transform: rotate(-1.5deg); transition: transform .15s, background-color .15s; }
 .rt .rt-btn:hover:not(:disabled) { transform: rotate(0) scale(1.03); background: rgb(168 95 62 / 14%); }
@@ -109,3 +109,6 @@
 @media (prefers-reduced-motion: reduce) {
   .rt *, .rt *::before, .rt *::after { animation: none !important; transition: none !important; }
 }
+
+/* Link-style buttons: plain text, a straight underline only on hover */
+.rt .rt-link:hover:not(:disabled) { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 5px; }

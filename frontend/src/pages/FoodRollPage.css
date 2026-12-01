@@ -23,7 +23,7 @@
 /* Buttons: reset the global button style first */
 .st button { min-height: 44px; border: 0; background: none; padding: 0; border-radius: 0; box-shadow: none; color: inherit; }
 .st button:hover:not(:disabled) { background: none; } /* beat the global hover tint */
-.st .st-link { align-self: flex-start; padding: 4px; color: var(--st-ink); font-family: var(--st-hand); font-size: 19px; text-decoration: underline wavy #9b8668; text-underline-offset: 6px; }
+.st .st-link { align-self: flex-start; padding: 4px; color: var(--st-ink); font-family: var(--st-hand); font-size: 19px; text-decoration: none; }
 .st .st-back { margin: -8px 0 -6px -4px; font-size: 17px; }
 .st .st-btn { min-height: 52px; padding: 0 24px; border: 3px double var(--st-seal); border-radius: 4px; background: rgb(168 95 62 / 7%); color: var(--st-seal); font-family: var(--st-display); font-size: 18px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; transform: rotate(-1.5deg); transition: transform .15s ease-out, background-color .15s; }
 .st .st-btn:hover:not(:disabled) { transform: rotate(0) scale(1.03); background: rgb(168 95 62 / 14%); }
@@ -83,3 +83,6 @@
 @media (prefers-reduced-motion: reduce) {
   .st *, .st *::before, .st *::after { animation: none !important; transition: none !important; }
 }
+
+/* Link-style buttons: plain text, a straight underline only on hover */
+.st .st-link:hover:not(:disabled) { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 5px; }

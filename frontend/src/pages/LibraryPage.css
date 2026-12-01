@@ -28,7 +28,7 @@
 /* Buttons + inputs: reset global styles first */
 .lb button { min-height: 44px; border: 0; background: none; padding: 0; border-radius: 0; box-shadow: none; color: inherit; }
 .lb button:hover:not(:disabled) { background: none; }
-.lb .lb-link { padding: 4px; color: var(--lb-ink); font-family: var(--lb-hand); font-size: 19px; text-decoration: underline wavy #9b8668; text-underline-offset: 6px; }
+.lb .lb-link { padding: 4px; color: var(--lb-ink); font-family: var(--lb-hand); font-size: 19px; text-decoration: none; }
 .lb .lb-back { align-self: flex-start; margin: -8px 0 -6px -4px; font-size: 17px; }
 .lb .lb-btn { min-height: 52px; padding: 0 22px; border: 3px double var(--lb-seal); border-radius: 4px; background: rgb(168 95 62 / 7%); color: var(--lb-seal); font-family: var(--lb-display); font-size: 17px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; transform: rotate(-1.5deg); transition: transform .15s, background-color .15s; }
 .lb .lb-btn:hover:not(:disabled) { transform: rotate(0) scale(1.03); background: rgb(168 95 62 / 14%); }
@@ -76,3 +76,6 @@
 @media (prefers-reduced-motion: reduce) {
   .lb *, .lb *::before, .lb *::after { animation: none !important; transition: none !important; }
 }
+
+/* Link-style buttons: plain text, a straight underline only on hover */
+.lb .lb-link:hover:not(:disabled) { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 5px; }

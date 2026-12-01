@@ -94,7 +94,7 @@
 .sky-card > b { font-family: 'Philosopher', Georgia, serif; font-size: 30px; }
 .sky-card > span:last-child { color: #7d6956; }
 .sky-acts { position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 22px; padding: 10px 14px 10px 26px; border-radius: 999px; background: rgb(22 26 54 / 62%); box-shadow: 0 6px 24px rgb(0 0 0 / 30%); backdrop-filter: blur(6px); animation: sky-up .4s ease-out .7s both; }
-.sky .sky-link { color: #fff8ec; font-size: 21px; text-decoration: underline wavy var(--sky-gold); text-underline-offset: 6px; text-shadow: 0 1px 6px rgb(0 0 0 / 60%); }
+.sky .sky-link { color: #fff8ec; font-size: 21px; text-decoration: none; text-shadow: 0 1px 6px rgb(0 0 0 / 60%); }
 .sky .sky-btn { min-height: 52px; padding: 0 24px; border: 3px double var(--sky-gold); border-radius: 4px; background: var(--sky-gold); color: #3a2c22; font-family: 'Philosopher', Georgia, serif; font-size: 18px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; transform: rotate(-1.5deg); }
 .sky-msg { max-width: 440px; padding: 14px 22px; border-radius: 14px; background: rgb(22 26 54 / 62%); font-size: 24px; text-align: center; animation: sky-up .4s ease-out both; }
 
@@ -121,3 +121,6 @@
   .sky-show { display: none; }
   .sky .sky-skip { color: #f3e8cf; }
 }
+
+/* Link-style buttons: plain text, a straight underline only on hover */
+.sky .sky-link:hover:not(:disabled) { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 5px; }

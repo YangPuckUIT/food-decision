@@ -14,10 +14,10 @@ async function request(path, options = {}) {
       headers: { 'Content-Type': 'application/json', ...options.headers },
     })
     const payload = await response.json()
-    if (!response.ok) return { error: payload.error || { code: 'REQUEST_FAILED', message: 'Không thể xử lý yêu cầu.' } }
+    if (!response.ok) return { error: payload.error || { code: 'REQUEST_FAILED', message: 'The request could not be completed.' } }
     return payload
   } catch {
-    return { error: { code: timedOut ? 'REQUEST_TIMEOUT' : controller.signal.aborted ? 'REQUEST_ABORTED' : 'NETWORK_ERROR', message: timedOut ? 'Máy chủ phản hồi quá lâu. Hãy thử lại.' : controller.signal.aborted ? 'Đã dừng yêu cầu trước.' : 'Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.' } }
+    return { error: { code: timedOut ? 'REQUEST_TIMEOUT' : controller.signal.aborted ? 'REQUEST_ABORTED' : 'NETWORK_ERROR', message: timedOut ? 'The server took too long to answer. Please try again.' : controller.signal.aborted ? 'The request was cancelled.' : 'Cannot reach the server. Check that the backend is running, then try again.' } }
   } finally {
     window.clearTimeout(timer)
     options.signal?.removeEventListener('abort', cancel)
