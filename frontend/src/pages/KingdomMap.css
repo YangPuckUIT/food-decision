@@ -15,7 +15,7 @@
 .km-sheet { max-width: 1180px; margin: 0 auto; padding: 14px; border-radius: 22px; background: var(--km-cover); box-shadow: 0 18px 40px rgb(0 0 0 / 45%); }
 .km-paper { border-radius: 12px; background: var(--km-paper); padding: 20px 2% 14px; }
 
-.km-head { padding: 0 3% 8px; }
+.km-head { padding: 0 3% 6px; }
 .km-kick { font-size: 14px; letter-spacing: .16em; text-transform: uppercase; color: var(--km-faded); }
 .km-head h1 { margin: 2px 0 2px; font-size: clamp(30px, 3.4vw, 42px); }
 .km-head p { color: var(--km-ink-soft); }
@@ -29,7 +29,7 @@
 
 /* ---------- MAP ---------- */
 /* Keep the whole map on screen: its width follows the window height too. */
-.km-view { position: relative; overflow: hidden; width: min(100%, max(760px, calc((100dvh - 220px) * 1.6))); /* fill the page width; small screens may scroll a little */ margin: 0 auto; padding-top: 5%; border-radius: 8px; }
+.km-view { position: relative; overflow: hidden; width: min(100%, max(760px, calc((100dvh - 240px) * 1.6))); /* fill the page width; small screens may scroll a little */ margin: 0 auto; padding-top: 5%; border-radius: 8px; }
 .kingdom--home .route-stage { background: var(--km-desk, #3a2c22); }
 .km-art { position: relative; width: 100%; aspect-ratio: 16 / 10; transition: transform var(--km-zoom-time) cubic-bezier(.3, .8, .3, 1); }
 /* Treasure-map decoration: parchment, islands, waves, compass, labels */
@@ -58,7 +58,26 @@
 .km-spot:hover img, .km-spot:focus-visible img { transform: translateY(-6px) scale(1.03); filter: drop-shadow(0 8px 10px rgb(94 70 54 / 35%)) drop-shadow(0 0 14px rgb(235 201 142 / 80%)); }
 .km-spot:focus-visible { outline: none; }
 .km-spot:focus-visible .km-sign { outline: 3px solid var(--km-gold); outline-offset: 2px; }
-.km-sign { position: absolute; left: 50%; bottom: 1%; transform: translateX(-50%); padding: 2px 10px; border: 2px solid var(--km-ink); border-radius: 6px; background: var(--km-wood); color: #fbf3e6; font-family: var(--km-display); font-size: clamp(11px, 1.3vw, 16px); white-space: nowrap; }
+.km-sign { position: absolute; left: 50%; bottom: 1%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; padding: 2px 10px 3px; border: 2px solid var(--km-ink); border-radius: 6px; background: var(--km-wood); color: #fbf3e6; font-family: var(--km-display); font-size: clamp(11px, 1.3vw, 16px); line-height: 1.15; white-space: nowrap; }
+.km-sign small { font-family: var(--km-hand); font-size: .8em; color: #f3e2c4; } /* what the place is for */
+
+/* "Start here!" bubble over Town Square, only on the first visit */
+.km-start { position: absolute; left: 50%; top: -6%; translate: -50% 0; padding: 4px 12px; border: 2px solid var(--km-ink); border-radius: 999px; background: var(--km-gold); color: var(--km-ink); font-family: var(--km-hand); font-size: clamp(13px, 1.4vw, 18px); white-space: nowrap; box-shadow: 3px 3px 0 rgb(78 58 44 / 30%); animation: km-bob 1.8s ease-in-out infinite; pointer-events: none; }
+.km-start::after { content: ""; position: absolute; left: 50%; bottom: -8px; width: 12px; height: 12px; margin-left: -6px; background: var(--km-gold); border: 2px solid var(--km-ink); border-top: 0; border-left: 0; transform: rotate(45deg); }
+
+/* ---------- QUICK GUIDE: situation chips above the map ---------- */
+/* Desktop: title on the left, the quick guide (2 × 2 chips) on the right, so the map keeps its height */
+.km-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 12px 24px; padding: 0 3% 4px; }
+.km-top .km-head { padding: 0 0 6px; }
+.km-quick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 8px; }
+.km-quick-label { grid-column: 1 / -1; color: var(--km-seal); font-size: 20px; transform: rotate(-1.5deg); transform-origin: 0 50%; }
+.km .km-chip { display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 3px 14px 3px 6px; border: 1.5px solid var(--km-line); border-radius: 999px; background: var(--km-paper-hi); text-align: left; cursor: pointer; transition: border-color .15s, transform .15s; }
+.km .km-chip:hover:not(:disabled) { background: var(--km-paper-hi); border-color: var(--km-seal); transform: translateY(-2px); }
+.km .km-chip.is-on { border-color: var(--km-seal); background: rgb(168 95 62 / 10%); }
+.km-chip:focus-visible { outline: 3px solid var(--km-gold); outline-offset: 2px; }
+.km-chip img { width: 36px; height: 36px; object-fit: contain; }
+.km-chip b { display: block; font-family: var(--km-hand); font-weight: 400; font-size: 17px; line-height: 1.1; color: var(--km-ink); }
+.km-chip small { display: block; font-size: 13px; line-height: 1.1; color: var(--km-faded); letter-spacing: .04em; }
 .km-view.is-zoomed .km-spot:not(.is-on) { opacity: .45; }
 .km-view.is-zoomed .km-spot img { transform: none; filter: none; } /* no hover glow while zoomed */
 
@@ -74,6 +93,7 @@
 .km-option small { display: block; color: var(--km-faded); font-size: 15px; }
 .km-option:hover b { text-decoration: none; }
 
+@keyframes km-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
 @keyframes km-pop { from { opacity: 0; transform: scale(.4) translateY(24px); } to { opacity: 1; transform: none; } }
 @keyframes km-rise { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
 @keyframes km-slide { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: none; } }
@@ -84,6 +104,12 @@
   /* the panel drops below the map instead of covering it */
   .km-intro { position: static; width: auto; margin: 14px 4px 8px; overflow: visible; animation-name: km-rise; }
   .km-intro > img { width: 28%; }
+  /* chips: two per row, the label on its own line */
+  .km-top { grid-template-columns: 1fr; }
+  .km-quick { grid-template-columns: 1fr; gap: 6px; }
+  .km .km-chip { min-height: 44px; }
+  .km-start { display: none; } /* the map is small here; the quick guide above already shows the way */
+  .km-sign small { display: none; } /* too small to read on a phone: the quick guide says it instead */
 }
 
 @media (prefers-reduced-motion: reduce) {
