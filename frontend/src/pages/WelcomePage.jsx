@@ -31,6 +31,11 @@ function Marquee({ items, className }) {
   return <div className={`wl-marq-row ${className}`} aria-hidden="true">{track}{track}</div>
 }
 
+// Side navigation: one dot per part of the page, so visitors see how much is left.
+const SECTIONS = ['Start', 'Sound familiar?', 'How it works', 'Hungry yet?']
+// How each part lines up when you jump to it (same as its scroll-snap position).
+const ALIGN = ['start', 'center', 'start', 'end']
+
 const prefersReduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 export default function WelcomePage({ onNavigate }) {
@@ -39,7 +44,11 @@ export default function WelcomePage({ onNavigate }) {
   const sceneRef = useRef(null)
   const storyRef = useRef(null)
   const notesRef = useRef(null)
+  const heroSheetRef = useRef(null)
+  const storyHeadRef = useRef(null)
+  const finalRef = useRef(null)
   const [step, setStep] = useState(0)
+  const [section, setSection] = useState(0)
 
   useEffect(() => {
     const root = rootRef.current
@@ -80,6 +89,14 @@ export default function WelcomePage({ onNavigate }) {
     }, { rootMargin: '-45% 0px -45% 0px' })
     root.querySelectorAll('.wl-step').forEach(el => stepObserver.observe(el))
     cleanups.push(() => stepObserver.disconnect())
+
+    // 2b. Side dots: the part crossing the middle of the screen is the current one.
+    const parts = [heroSheetRef.current, notesRef.current, storyRef.current, finalRef.current]
+    const sectionObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => { if (entry.isIntersecting) setSection(parts.indexOf(entry.target)) })
+    }, { rootMargin: '-50% 0px -50% 0px' })
+    parts.forEach(el => sectionObserver.observe(el))
+    cleanups.push(() => sectionObserver.disconnect())
 
     if (!reduce) {
       // 3. Scroll-linked values, written as CSS variables. CSS turns them into motion.
@@ -123,13 +140,38 @@ export default function WelcomePage({ onNavigate }) {
   }, [])
 
   const scrollToPlaces = () => storyRef.current.scrollIntoView({ behavior: prefersReduced() ? 'auto' : 'smooth' })
-  const scrollToNext = () => notesRef.current.scrollIntoView({ behavior: prefersReduced() ? 'auto' : 'smooth', block: 'center' })
+  // Jump to part i of the page (used by the side dots, the "next" arrow and the hero hint).
+  const goTo = i => {
+    const target = [heroSheetRef, notesRef, storyHeadRef, finalRef][i].current
+    target.scrollIntoView({ behavior: prefersReduced() ? 'auto' : 'smooth', block: ALIGN[i] })
+  }
+  const scrollToNext = () => goTo(1)
+  // The "next" arrow also stops at each of the four places inside "How it works".
+  const inStory = section === 2 && step < PLACES.length - 1
+  const goNext = () => {
+    if (inStory) storyRef.current.querySelectorAll('.wl-step')[step + 1].scrollIntoView({ behavior: prefersReduced() ? 'auto' : 'smooth', block: 'center' })
+    else goTo(section + 1)
+  }
 
   return (
     <main className="wl" id="main-content" ref={rootRef}>
       <div className="wl-progress" aria-hidden="true"><i /><Star /></div>
 
-      <section className="wl-sheet wl-snap-start"><div className="wl-in wl-hero" ref={heroRef}>
+      {/* Side dots: where you are on the page, and how much is left. Click to jump. */}
+      <nav className="wl-nav" aria-label="Page sections">
+        {SECTIONS.map((label, i) => (
+          <button type="button" key={label} className={i === section ? 'is-on' : ''} aria-current={i === section ? 'true' : undefined} onClick={() => goTo(i)}>
+            <span>{label}</span>
+          </button>
+        ))}
+        {section < SECTIONS.length - 1 && (
+          <button type="button" className="wl-next" aria-label={inStory ? `Next: ${PLACES[step + 1].name}` : `Next: ${SECTIONS[section + 1]}`} onClick={goNext}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+          </button>
+        )}
+      </nav>
+
+      <section className="wl-sheet wl-snap-start" ref={heroSheetRef}><div className="wl-in wl-hero" ref={heroRef}>
         <div className="wl-hero-text">
           <span className="wl-kick"><Star />The Kingdom of What-to-Eat</span>
           <h1 data-page-title tabIndex={-1}>
@@ -179,7 +221,7 @@ export default function WelcomePage({ onNavigate }) {
       </div></section>
 
       <section className="wl-sheet" ref={storyRef}><div className="wl-in wl-in--open">
-        <div className="wl-story-head wl-snap-start"><div className="wl-head wl-rv"><div><span className="wl-eyebrow">How it works</span><h2>Four places, four ways to decide</h2></div><p>Scroll to walk past each place. They all share the same list of dishes.</p></div></div>
+        <div className="wl-story-head wl-snap-start" ref={storyHeadRef}><div className="wl-head wl-rv"><div><span className="wl-eyebrow">How it works</span><h2>Four places, four ways to decide</h2></div><p>Scroll to walk past each place. They all share the same list of dishes.</p></div></div>
         <div className="wl-story">
           <div className="wl-stick"><div className="wl-stage">
             <span className="wl-orbit" />
@@ -202,7 +244,7 @@ export default function WelcomePage({ onNavigate }) {
         </div>
       </div></section>
 
-      <section className="wl-final wl-rv" style={{ '--fy': '60px' }}>
+      <section className="wl-final wl-rv" style={{ '--fy': '60px' }} ref={finalRef}>
         <div className="wl-parade" aria-hidden="true">
           {['tent', 'tavern', 'pavilion', 'library', 'windmill'].map((art, i) => (
             <img key={art} src={`/images/art/spot-${art}.webp`} alt="" style={{ transitionDelay: `${0.25 + i * 0.1}s` }} className={art === 'pavilion' ? 'is-big' : ''} />

@@ -137,6 +137,22 @@
 .wl-hint svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; animation: wl-nudge 1.6s ease-in-out 2.5s infinite; }
 .wl-hint:focus-visible { outline: 3px solid var(--wl-gold); outline-offset: 2px; border-radius: 6px; }
 
+/* ---------- SIDE DOTS: one per part of the page, on the right edge ---------- */
+.wl .wl-nav { position: fixed; right: 10px; top: 50%; z-index: 30; display: flex; flex-direction: column; align-items: center; gap: 2px; width: auto; max-width: none; margin: 0; padding: 6px 2px; border-radius: 999px; background: rgb(58 44 34 / 72%); translate: 0 -50%; } /* dark pill: visible over paper and desk alike */
+.wl .wl-nav button { position: relative; display: grid; place-items: center; width: 36px; min-height: 36px; cursor: pointer; }
+.wl .wl-nav button:hover:not(:disabled) { background: none; }
+.wl-nav button::before { content: ""; width: 10px; height: 10px; border: 2px solid var(--wl-gold); border-radius: 50%; background: var(--wl-desk); transition: transform .2s, background-color .2s; }
+.wl-nav button.is-on::before { background: var(--wl-gold); transform: scale(1.35); }
+.wl-nav button:hover::before { transform: scale(1.35); }
+/* the name shows on hover / keyboard focus, to the left of the dot */
+.wl-nav button > span { position: absolute; right: 40px; padding: 2px 10px; border-radius: 999px; background: var(--wl-desk); color: var(--wl-paper); font-size: 16px; white-space: nowrap; opacity: 0; translate: 6px 0; pointer-events: none; transition: opacity .2s, translate .2s; }
+.wl-nav button:hover > span, .wl-nav button:focus-visible > span { opacity: 1; translate: 0 0; }
+.wl-nav button:focus-visible { outline: 3px solid var(--wl-gold); outline-offset: -4px; border-radius: 50%; }
+.wl .wl-nav .wl-next { margin-top: 6px; width: 36px; height: 36px; border-radius: 50%; background: var(--wl-gold); color: var(--wl-ink); box-shadow: 0 4px 10px rgb(0 0 0 / 35%); }
+.wl .wl-nav .wl-next:hover:not(:disabled) { background: var(--wl-paper-hi); }
+.wl-nav .wl-next::before { display: none; }
+.wl-next svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; animation: wl-nudge 1.6s ease-in-out infinite; }
+
 /* ---------- SCROLL SNAP: each section settles into place after a light scroll ---------- */
 /* The class is put on <html> by WelcomePage while it is open. */
 html.wl-snap { scroll-snap-type: y mandatory; }
@@ -182,6 +198,7 @@ html.wl-snap { scroll-snap-type: y mandatory; }
   .wl .wl-hint { position: fixed; bottom: 12px; padding: 4px 14px; border-radius: 999px; background: rgb(58 44 34 / 82%); color: var(--wl-paper); }
   .wl .wl-hint:hover:not(:disabled) { background: rgb(58 44 34 / 82%); color: var(--wl-gold); }
   html.wl-snap { scroll-snap-type: y proximity; }
+  .wl .wl-nav { display: none; } /* phones scroll naturally; the dots would cover the content */
   .wl-step + .wl-step { scroll-snap-align: none; }
 }
 
