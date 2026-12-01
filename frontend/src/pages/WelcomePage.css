@@ -1,0 +1,212 @@
+@import url('https://fonts.googleapis.com/css2?family=Philosopher:wght@400;700&family=Patrick+Hand&display=swap');
+
+/* Welcome page: an explorer's journal on a wooden desk (cottagecore palette).
+   All values live here as variables so they are easy to tweak. */
+.wl {
+  --wl-desk: #3a2c22; --wl-cover: #5a3b28; --wl-paper: #f5e6d1; --wl-paper-hi: #f8efe4;
+  --wl-ink: #4e3a2c; --wl-ink-soft: #6b5444; --wl-faded: #7d6956; --wl-line: #d3c1ab;
+  --wl-seal: #a85f3e; --wl-gold: #ebc98e; --wl-tab: #d3c1ab;
+  --wl-display: 'Philosopher', Georgia, serif; --wl-hand: 'Patrick Hand', 'Comic Sans MS', system-ui, sans-serif;
+  --wl-marquee-speed: 32s; --wl-bob: 8px;
+  display: flex; flex-direction: column; gap: 22px;
+  padding: 14px max(16px, env(safe-area-inset-right)) 32px max(16px, env(safe-area-inset-left));
+  background: var(--wl-desk) repeating-linear-gradient(90deg, rgb(255 255 255 / 3%) 0 2px, transparent 2px 46px);
+  color: var(--wl-ink); font-family: var(--wl-hand); font-size: 19px; line-height: 1.4;
+}
+.wl > * { width: 100%; max-width: 1180px; margin-inline: auto; }
+.wl h1, .wl h2, .wl h3 { font-family: var(--wl-display); color: var(--wl-ink); font-weight: 700; text-wrap: balance; }
+.wl h1:focus { outline: none; }
+
+/* On this page the app header and footer are hidden: the page is its own cover. */
+.kingdom--welcome .site-header, .kingdom--welcome .site-footer { display: none; }
+
+/* Buttons: reset the global button style first */
+.wl button { min-height: 44px; border: 0; background: none; padding: 0; border-radius: 0; box-shadow: none; }
+.wl .wl-btn {
+  min-height: 50px; padding: 0 24px; border: 3px double var(--wl-seal); border-radius: 4px; background: rgb(168 95 62 / 7%);
+  color: var(--wl-seal); font-family: var(--wl-display); font-size: 18px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+  transform: rotate(-1.5deg); transition: transform .15s ease-out, background-color .15s ease-out;
+}
+.wl .wl-btn:hover { transform: rotate(0) scale(1.03); background: rgb(168 95 62 / 14%); }
+.wl .wl-link { color: var(--wl-ink); font-family: var(--wl-hand); font-size: 21px; text-decoration: none; padding: 6px 4px; }
+.wl .wl-link:hover { background: none; }
+
+.wl-sheet { background: var(--wl-cover); border-radius: 22px; padding: 14px; box-shadow: 0 18px 40px rgb(0 0 0 / 45%); }
+.wl-in { position: relative; overflow: hidden; border-radius: 12px; background: var(--wl-paper); }
+.wl-in--open { overflow: visible; } /* sticky needs no overflow:hidden above it */
+.wl-tape { position: absolute; left: 50%; top: -10px; width: 76px; height: 22px; margin-left: -38px; transform: rotate(-3deg); background: rgb(232 214 170 / 85%); border: 1px solid rgb(150 120 70 / 35%); }
+
+/* Scroll progress: a star rides the top edge */
+.wl-progress { position: fixed; left: 0; top: 0; z-index: 40; width: 100%; height: 4px; max-width: none; pointer-events: none; }
+.wl-progress i { position: absolute; inset: 0; background: linear-gradient(90deg, rgb(235 201 142 / 0%), var(--wl-gold)); transform-origin: 0 50%; transform: scaleX(var(--progress, 0)); }
+.wl-progress svg { position: absolute; top: -9px; left: calc(var(--progress, 0) * 100% - 11px); width: 22px; height: 22px; color: #fff3c9; filter: drop-shadow(0 0 6px var(--wl-gold)); }
+
+/* ---------- HERO ---------- */
+.wl-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: center; gap: 20px; min-height: 620px; padding: 56px 24px 48px 64px; }
+.wl-hero-text { transform: translateY(calc(var(--sy, 0) * -0.12px)); opacity: calc(1 - var(--sy, 0) / 900); }
+.wl-kick { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; letter-spacing: .16em; text-transform: uppercase; color: var(--wl-faded); }
+.wl-kick svg { width: 16px; height: 16px; animation: wl-spin 6s linear infinite; }
+.wl-hero h1 { margin: 14px 0 6px; font-size: clamp(40px, 5.4vw, 66px); line-height: 1.02; }
+.wl-word { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: .06em; }
+.wl-word > span { display: inline-block; animation: wl-word-up .8s cubic-bezier(.2, .9, .3, 1.2) both; }
+.wl-sub { display: inline-block; margin-bottom: 18px; color: var(--wl-seal); font-size: clamp(28px, 3.2vw, 40px); animation: wl-scribble .9s ease-out 1s both; }
+.wl-lead { max-width: 34ch; color: var(--wl-ink-soft); font-size: 21px; animation: wl-rise .6s ease-out 1.25s both; }
+.wl-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 22px; margin-top: 30px; animation: wl-rise .6s ease-out 1.4s both; }
+.wl-facts { display: flex; gap: 26px; margin-top: 34px; padding-top: 18px; border-top: 1.5px dashed var(--wl-line); color: var(--wl-faded); font-size: 17px; animation: wl-rise .6s ease-out 1.55s both; }
+.wl-facts b { display: block; color: var(--wl-ink); font-family: var(--wl-display); font-size: 28px; line-height: 1; }
+
+.wl-scene { --mx: 0; --my: 0; position: relative; justify-self: center; width: 100%; max-width: 560px; aspect-ratio: 1; transform: translateY(calc(var(--sy, 0) * 0.18px)); }
+.wl-scene::before { content: ""; position: absolute; inset: 8%; border-radius: 50%; background: radial-gradient(circle, rgb(235 201 142 / 55%) 0%, rgb(235 201 142 / 18%) 45%, transparent 70%); animation: wl-breathe 4s ease-in-out infinite; }
+.wl-ring { position: absolute; inset: 12%; border-radius: 50%; border: 2.5px dashed #d3c1ab; animation: wl-spin 60s linear infinite; }
+/* --d = how far a building moves with the mouse (bigger = feels closer) */
+.wl-b { position: absolute; transform: translate(calc(var(--mx) * var(--d) * 1px), calc(var(--my) * var(--d) * 1px)); transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
+.wl-b img { display: block; width: 100%; height: auto; filter: drop-shadow(0 10px 10px rgb(94 70 54 / 18%)); animation: wl-pop .8s cubic-bezier(.2, .9, .3, 1.35) both, wl-bob 5s ease-in-out infinite; }
+.wl-b:hover img { filter: drop-shadow(0 10px 10px rgb(94 70 54 / 18%)) drop-shadow(0 0 16px rgb(235 201 142 / 90%)); }
+.wl-b--c { left: 30%; top: 26%; width: 40%; --d: 10; }
+.wl-b--tl { left: 4%; top: 4%; width: 27%; --d: 26; }
+.wl-b--tr { left: 70%; top: -2%; width: 24%; --d: 30; }
+.wl-b--bl { left: 2%; top: 54%; width: 28%; --d: 22; }
+.wl-b--br { left: 71%; top: 44%; width: 25%; --d: 34; }
+.wl-sparkle { position: absolute; width: 22px; height: 22px; color: var(--wl-gold); animation: wl-twinkle 3s ease-in-out infinite; }
+
+/* ---------- MARQUEE ---------- */
+.wl .wl-marq { overflow: hidden; max-width: none; width: auto; margin: -6px -16px; padding: 26px 0; }
+.wl-marq-row { display: flex; width: max-content; padding: 12px 0; font-family: var(--wl-display); font-size: 26px; }
+.wl-marq-row--a { background: var(--wl-seal); color: var(--wl-paper-hi); transform: rotate(-2.2deg); }
+.wl-marq-row--b { margin-top: -14px; background: var(--wl-gold); color: var(--wl-ink); transform: rotate(1.8deg); box-shadow: 0 6px 14px rgb(0 0 0 / 25%); }
+.wl-track { display: flex; align-items: center; gap: 28px; padding-right: 28px; white-space: nowrap; animation: wl-marquee var(--wl-marquee-speed) linear infinite; }
+.wl-track span { display: inline-flex; align-items: center; gap: 28px; }
+.wl-track svg { width: 18px; height: 18px; }
+.wl-marq-row--b .wl-track { animation-direction: reverse; animation-duration: 40s; }
+.wl-marq:hover .wl-track { animation-play-state: paused; }
+
+/* ---------- SECTIONS ---------- */
+.wl-sec { padding: 56px 64px; }
+.wl-sec h2, .wl-story-head h2 { font-size: clamp(30px, 3.4vw, 42px); line-height: 1.1; }
+.wl-eyebrow { display: inline-block; margin-bottom: 4px; color: var(--wl-seal); font-size: 24px; transform: rotate(-1.5deg); }
+.wl-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; margin-bottom: 34px; }
+.wl-head p { max-width: 36ch; color: var(--wl-ink-soft); }
+.wl-notes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px; }
+.wl-note { position: relative; padding: 30px 24px 24px; background: var(--wl-paper-hi); box-shadow: 2px 6px 14px rgb(60 40 20 / 16%); font-size: 22px; line-height: 1.35; transform: rotate(var(--r)); transition: transform .25s ease-out, box-shadow .25s; }
+.wl-note small { display: block; margin-top: 14px; color: var(--wl-faded); font-size: 16px; }
+.wl-note.is-in:hover { transform: rotate(0) scale(1.04) translateY(-4px); box-shadow: 4px 14px 24px rgb(60 40 20 / 20%); }
+
+/* ---------- STORY: picture stays pinned while the steps scroll past ---------- */
+.wl-story-head { padding: 56px 64px 0; }
+.wl-story { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; padding: 0 64px; }
+.wl-stick { position: sticky; top: 8vh; display: flex; align-items: center; justify-content: center; height: 84vh; }
+.wl-stage { position: relative; width: 100%; max-width: 440px; aspect-ratio: 1; }
+.wl-stage::before { content: ""; position: absolute; inset: 6%; border-radius: 50%; background: radial-gradient(circle, rgb(235 201 142 / 50%), transparent 70%); }
+.wl-orbit { position: absolute; inset: 2%; border-radius: 50%; border: 2.5px dashed #c9b59c; transform: rotate(calc(var(--story, 0) * 540deg)); }
+.wl-orbit::after { content: ""; position: absolute; left: 50%; top: -8px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--wl-seal); }
+.wl-stage img { position: absolute; left: 14%; top: 10%; width: 72%; height: 80%; object-fit: contain; opacity: 0; transform: scale(.6) rotate(-12deg) translateY(30px); transition: opacity .45s ease-out, transform .7s cubic-bezier(.2, .9, .3, 1.3); }
+.wl-stage img.is-on { opacity: 1; transform: none; }
+.wl-big { position: absolute; right: -4%; bottom: -2%; color: rgb(168 95 62 / 16%); font-family: var(--wl-display); font-size: 120px; font-weight: 700; line-height: 1; }
+.wl-dots { position: absolute; left: 50%; bottom: -36px; display: flex; gap: 10px; transform: translateX(-50%); }
+.wl-dots i { width: 10px; height: 10px; border: 2px solid var(--wl-ink); border-radius: 50%; transition: background-color .3s, transform .3s; }
+.wl-dots i.is-on { background: var(--wl-ink); transform: scale(1.25); }
+.wl-step { display: flex; flex-direction: column; justify-content: center; gap: 8px; min-height: 78vh; opacity: .28; transform: translateX(16px); transition: opacity .45s, transform .45s; }
+.wl-step.is-on { opacity: 1; transform: none; }
+.wl-num { color: var(--wl-faded); font-family: var(--wl-display); font-size: 15px; letter-spacing: .14em; }
+.wl-step h3 { font-size: clamp(34px, 3.6vw, 48px); line-height: 1; }
+.wl-for { color: var(--wl-seal); font-size: 22px; }
+.wl-step p { max-width: 34ch; margin: 4px 0 10px; color: var(--wl-ink-soft); font-size: 20px; }
+.wl-step-art { display: none; }
+
+/* ---------- FINAL ---------- */
+.wl-final { display: flex; flex-direction: column; align-items: center; gap: 10px; overflow: hidden; padding: 54px 32px; border-radius: 22px; background: var(--wl-cover); box-shadow: 0 18px 40px rgb(0 0 0 / 45%); color: var(--wl-paper); text-align: center; }
+.wl .wl-final h2 { color: var(--wl-paper-hi); font-size: clamp(32px, 4vw, 48px); }
+.wl-final p { color: var(--wl-tab); font-size: 20px; }
+.wl-final .wl-eyebrow { color: var(--wl-gold); }
+.wl .wl-final .wl-btn { margin-top: 16px; border-color: var(--wl-gold); color: var(--wl-gold); background: rgb(235 201 142 / 8%); }
+.wl-parade { display: flex; justify-content: center; align-items: flex-end; gap: 14px; margin-bottom: 10px; }
+.wl-parade img { width: 70px; height: auto; opacity: 0; transform: translateY(40px) scale(.6); transition: transform .6s cubic-bezier(.2, .9, .3, 1.4), opacity .4s; }
+.wl-parade img.is-big { width: 96px; }
+.wl-final.is-in .wl-parade img { opacity: 1; transform: none; }
+
+/* ---------- SCROLL HINT: a small arrow at the bottom of the hero ---------- */
+.wl .wl-hint {
+  position: absolute; left: 50%; bottom: 14px; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 0;
+  min-height: 44px; padding: 4px 12px; translate: -50% 0; /* translate, not transform: the rise animation uses transform */
+  color: var(--wl-faded); font-family: var(--wl-hand); font-size: 16px; cursor: pointer;
+  transition: opacity .3s ease-out, visibility .3s;
+  animation: wl-rise .6s ease-out 1.9s both;
+}
+.wl.is-scrolled .wl-hint { opacity: 0; visibility: hidden; } /* gone once you start scrolling */
+.wl .wl-hint:hover:not(:disabled) { color: var(--wl-seal); background: none; }
+.wl-hint svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; animation: wl-nudge 1.6s ease-in-out 2.5s infinite; }
+.wl-hint:focus-visible { outline: 3px solid var(--wl-gold); outline-offset: 2px; border-radius: 6px; }
+
+/* ---------- SIDE DOTS: one per part of the page, on the right edge ---------- */
+.wl .wl-nav { position: fixed; right: 10px; top: 50%; z-index: 30; display: flex; flex-direction: column; align-items: center; gap: 2px; width: auto; max-width: none; margin: 0; padding: 6px 2px; border-radius: 999px; background: rgb(58 44 34 / 72%); translate: 0 -50%; } /* dark pill: visible over paper and desk alike */
+.wl .wl-nav button { position: relative; display: grid; place-items: center; width: 36px; min-height: 36px; cursor: pointer; }
+.wl .wl-nav button:hover:not(:disabled) { background: none; }
+.wl-nav button::before { content: ""; width: 10px; height: 10px; border: 2px solid var(--wl-gold); border-radius: 50%; background: var(--wl-desk); transition: transform .2s, background-color .2s; }
+.wl-nav button.is-on::before { background: var(--wl-gold); transform: scale(1.35); }
+.wl-nav button:hover::before { transform: scale(1.35); }
+/* the name shows on hover / keyboard focus, to the left of the dot */
+.wl-nav button > span { position: absolute; right: 40px; padding: 2px 10px; border-radius: 999px; background: var(--wl-desk); color: var(--wl-paper); font-size: 16px; white-space: nowrap; opacity: 0; translate: 6px 0; pointer-events: none; transition: opacity .2s, translate .2s; }
+.wl-nav button:hover > span, .wl-nav button:focus-visible > span { opacity: 1; translate: 0 0; }
+.wl-nav button:focus-visible { outline: 3px solid var(--wl-gold); outline-offset: -4px; border-radius: 50%; }
+.wl .wl-nav .wl-next { margin-top: 6px; width: 36px; height: 36px; border-radius: 50%; background: var(--wl-gold); color: var(--wl-ink); box-shadow: 0 4px 10px rgb(0 0 0 / 35%); }
+.wl .wl-nav .wl-next:hover:not(:disabled) { background: var(--wl-paper-hi); }
+.wl-nav .wl-next::before { display: none; }
+.wl-next svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; animation: wl-nudge 1.6s ease-in-out infinite; }
+
+/* ---------- SCROLL SNAP: each section settles into place after a light scroll ---------- */
+/* The class is put on <html> by WelcomePage while it is open. */
+html.wl-snap { scroll-snap-type: y mandatory; }
+/* Snap points must be shorter than the screen: a taller one lets you scroll freely inside it. */
+.wl-snap-start { scroll-snap-align: start; scroll-margin-top: 14px; }
+.wl-story-head.wl-snap-start { scroll-margin-top: 28px; } /* the story's paper starts 14px above its heading */
+.wl-snap-center { scroll-snap-align: center; }
+.wl-step + .wl-step { scroll-snap-align: center; } /* step 1 is shown by the section's own snap */
+.wl-final { scroll-snap-align: end; scroll-margin-bottom: 32px; }
+
+/* ---------- REVEAL: each element says where it flies in from (--fx, --fy, --fr) ---------- */
+.wl-rv { opacity: 0; transform: translate(var(--fx, 0), var(--fy, 30px)) rotate(var(--fr, 0deg)) scale(.92); transition: opacity .6s ease-out, transform .8s cubic-bezier(.2, .9, .3, 1.25); }
+.wl-rv.is-in { opacity: 1; transform: rotate(var(--r, 0deg)); }
+
+@keyframes wl-word-up { from { transform: translateY(110%) rotate(6deg); } to { transform: none; } }
+@keyframes wl-scribble { from { clip-path: inset(0 100% 0 0); transform: rotate(-2deg); } to { clip-path: inset(0); transform: rotate(-2deg); } }
+@keyframes wl-rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes wl-pop { from { opacity: 0; transform: scale(.3) translateY(40px); } to { opacity: 1; transform: none; } }
+@keyframes wl-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 calc(var(--wl-bob) * -1); } }
+@keyframes wl-spin { to { transform: rotate(360deg); } }
+@keyframes wl-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+@keyframes wl-twinkle { 0%, 100% { opacity: .35; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.1) rotate(20deg); } }
+@keyframes wl-nudge { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
+@keyframes wl-marquee { to { transform: translateX(-100%); } }
+
+/* ---------- PHONE ---------- */
+@media (max-width: 860px) {
+  .wl-hero { grid-template-columns: 1fr; min-height: 0; padding: 30px 20px 28px; }
+  .wl-scene { order: -1; max-width: 380px; }
+  .wl-hero-text, .wl-scene { transform: none; opacity: 1; } /* text sits lower on phones: no fade-out */
+  .wl-sec, .wl-story-head { padding: 34px 20px; }
+  .wl-story-head { padding-bottom: 0; }
+  .wl-head { flex-direction: column; align-items: flex-start; margin-bottom: 22px; }
+  .wl-notes { grid-template-columns: 1fr; }
+  .wl-story { grid-template-columns: 1fr; padding: 0 20px 20px; }
+  .wl-stick { display: none; }
+  .wl-step { min-height: 0; padding: 26px 0; opacity: 1; transform: none; border-bottom: 1.5px dashed var(--wl-line); }
+  .wl-step-art { display: block; width: 120px; height: auto; }
+  .wl-facts { gap: 18px; }
+  .wl-marq-row { font-size: 20px; }
+  /* Phones: the hero is taller than the screen, so pin the hint to the screen bottom.
+     Sections have different heights here, so snapping only helps when you stop near one. */
+  .wl .wl-hint { position: fixed; bottom: 12px; padding: 4px 14px; border-radius: 999px; background: rgb(58 44 34 / 82%); color: var(--wl-paper); }
+  .wl .wl-hint:hover:not(:disabled) { background: rgb(58 44 34 / 82%); color: var(--wl-gold); }
+  html.wl-snap { scroll-snap-type: y proximity; }
+  .wl .wl-nav { display: none; } /* phones scroll naturally; the dots would cover the content */
+  .wl-step + .wl-step { scroll-snap-align: none; }
+}
+
+/* ---------- REDUCED MOTION: show everything, move nothing ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .wl *, .wl *::before, .wl *::after { animation: none !important; transition: none !important; }
+  .wl-rv, .wl-step, .wl-parade img, .wl-hero-text, .wl-scene { opacity: 1 !important; transform: none !important; }
+}
+
+/* Link-style buttons: plain text, a straight underline only on hover */
+.wl .wl-link:hover:not(:disabled) { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 5px; }

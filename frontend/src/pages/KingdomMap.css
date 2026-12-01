@@ -1,59 +1,142 @@
-.home-heading { margin: 0 0 30px; }
-.home-heading h1 { font-size: clamp(2.2rem, 4.4vw, 3.6rem); line-height: 1.12; max-width: 16ch; text-wrap: balance; font-weight: 700; }
-.home-heading p { margin-top: 18px; color: var(--color-muted); max-width: 52ch; font-size: 1.02rem; }
+/* Kingdom map: the five buildings on a paper page, joined by dotted roads.
+   Clicking one zooms the map toward it and slides in an intro panel. */
+.km {
+  --km-desk: #3a2c22; --km-cover: #5a3b28; --km-paper: #f5e6d1; --km-paper-hi: #f8efe4;
+  --km-ink: #4e3a2c; --km-ink-soft: #6b5444; --km-faded: #7d6956; --km-line: #d3c1ab;
+  --km-seal: #a85f3e; --km-gold: #ebc98e; --km-wood: #9a6f4c; --km-road: #c9b59c;
+  --km-display: 'Philosopher', Georgia, serif; --km-hand: 'Patrick Hand', 'Comic Sans MS', system-ui, sans-serif;
+  --km-zoom-time: .7s;
+  flex: 1; padding: 24px max(16px, env(safe-area-inset-right)) 40px max(16px, env(safe-area-inset-left));
+  background: var(--km-desk) repeating-linear-gradient(90deg, rgb(255 255 255 / 3%) 0 2px, transparent 2px 46px);
+  color: var(--km-ink); font-family: var(--km-hand); font-size: 19px; line-height: 1.4;
+}
+.km h1, .km h2 { font-family: var(--km-display); color: var(--km-ink); font-weight: 700; }
+.km h1:focus { outline: none; }
+.km-sheet { max-width: 1180px; margin: 0 auto; padding: 14px; border-radius: 22px; background: var(--km-cover); box-shadow: 0 18px 40px rgb(0 0 0 / 45%); }
+.km-paper { border-radius: 12px; background: var(--km-paper); padding: 20px 2% 14px; }
 
-.kingdom-map { min-width: 0; }
-.map-frame { position: relative; border: 1px solid var(--color-rule); border-radius: var(--radius-lg); overflow: hidden; background: var(--color-paper); box-shadow: var(--shadow-lift); }
-.map-scene { line-height: 0; }
-.map-svg { display: block; width: 100%; height: auto; }
+.km-head { padding: 0 3% 6px; }
+.km-kick { font-size: 14px; letter-spacing: .16em; text-transform: uppercase; color: var(--km-faded); }
+.km-head h1 { margin: 2px 0 2px; font-size: clamp(30px, 3.4vw, 42px); }
+.km-head p { color: var(--km-ink-soft); }
 
-/* Các điểm đến đặt trên bản đồ (desktop) */
-.destinations { position: absolute; inset: 0; }
-.destination { position: absolute; left: var(--spot-x); top: var(--spot-y); display: flex; align-items: flex-start; min-height: 44px; padding: 0; text-align: left; background: transparent; border: 0; border-radius: var(--radius); }
-.destination:hover:not(:disabled) { background: transparent; }
-.destination__pin {
-  position: absolute; left: 0; top: 0; transform: translate(-50%, -50%);
-  display: grid; place-items: center; width: 58px; height: 58px; border-radius: 50%;
-  background: var(--color-night); color: var(--color-brass-light);
-  border: 2px solid var(--color-brass-light); box-shadow: var(--shadow-paper);
-  transition: transform var(--duration-feedback) var(--ease-out), border-color var(--duration-feedback), background-color var(--duration-feedback);
-}
-.destination__pin .landmark { width: 34px; height: 34px; }
-.destination:hover .destination__pin, .destination:focus-visible .destination__pin { transform: translate(-50%, -50%) scale(1.08); border-color: var(--color-glass-gold); background: var(--color-night-deep); }
-.destination:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 4px; }
-.destination__card {
-  display: grid; gap: 2px; margin-left: 36px; padding: 12px 16px; max-width: 250px;
-  background: var(--color-paper); border: 1px solid var(--color-rule); border-radius: var(--radius);
-  box-shadow: var(--shadow-paper);
-  transition: transform var(--duration-feedback) var(--ease-out), box-shadow var(--duration-feedback) var(--ease-out), border-color var(--duration-feedback);
-}
-.destination:hover .destination__card, .destination:focus-visible .destination__card { transform: translateY(-2px); box-shadow: var(--shadow-lift); border-color: var(--color-brass); }
-.destination__title { font-family: var(--font-display); font-weight: 700; font-size: 1.35rem; line-height: 1.15; color: var(--color-ink); }
-.destination__action { display: flex; align-items: center; gap: 6px; font-size: .82rem; font-weight: 600; color: var(--color-primary); }
-.destination__action > .icon { width: 15px; height: 15px; }
-.destination--oracle .destination__action { color: var(--color-wine); }
-.destination--group .destination__action { color: var(--color-timber); }
-.destination--codex .destination__action { color: var(--color-slate); }
-.destination__description { color: var(--color-muted); font-size: .8rem; line-height: 1.45; }
+/* Buttons: reset the global button style first */
+.km button { min-height: 44px; border: 0; background: none; padding: 0; border-radius: 0; box-shadow: none; color: inherit; }
+.km button:hover:not(:disabled) { background: none; } /* beat the global hover tint */
+.km .km-link { color: var(--km-ink); font-family: var(--km-hand); font-size: 19px; text-decoration: none; padding: 4px; }
+.km .km-btn { min-height: 50px; padding: 0 24px; border: 3px double var(--km-seal); border-radius: 4px; background: rgb(168 95 62 / 7%); color: var(--km-seal); font-family: var(--km-display); font-size: 18px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; transform: rotate(-1.5deg); transition: transform .15s ease-out, background-color .15s; }
+.km .km-btn:hover:not(:disabled) { transform: rotate(0) scale(1.03); background: rgb(168 95 62 / 14%); }
 
-@media (min-width: 1200px) {
-  .destination__card { max-width: 230px; }
+/* ---------- MAP ---------- */
+/* Keep the whole map on screen: its width follows the window height too. */
+.km-view { position: relative; overflow: hidden; width: min(100%, max(760px, calc((100dvh - 240px) * 1.6))); /* fill the page width; small screens may scroll a little */ margin: 0 auto; padding-top: 5%; border-radius: 8px; }
+.kingdom--home .route-stage { background: var(--km-desk, #3a2c22); }
+.km-art { position: relative; width: 100%; aspect-ratio: 16 / 10; transition: transform var(--km-zoom-time) cubic-bezier(.3, .8, .3, 1); }
+/* Treasure-map decoration: parchment, islands, waves, compass, labels */
+.km-art { border-radius: 8px; background:
+  radial-gradient(ellipse at 50% 50%, rgb(255 248 236 / 55%) 0%, transparent 60%),
+  radial-gradient(circle at 12% 18%, rgb(154 111 76 / 10%) 0 6%, transparent 14%),
+  radial-gradient(circle at 86% 80%, rgb(154 111 76 / 9%) 0 5%, transparent 12%),
+  radial-gradient(ellipse at 50% 50%, transparent 62%, rgb(122 82 53 / 22%) 100%),
+  #efdcbf; box-shadow: inset 0 0 0 2px rgb(122 82 53 / 25%), inset 0 0 40px rgb(122 82 53 / 18%); }
+.km-deco { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.km-rhumb { stroke: rgb(122 82 53 / 13%); stroke-width: .18; }
+.km-wave { fill: none; stroke: #b9a37f; stroke-width: .35; stroke-linecap: round; }
+.km-land { fill: #f5e6d1; stroke: #a8916f; stroke-width: .35; }
+.km-coast { fill: none; stroke: #b9a37f; stroke-width: .3; stroke-dasharray: 1 1.2; }
+.km-x { stroke: var(--km-seal); stroke-width: .7; stroke-linecap: round; }
+.km-compass circle { fill: rgb(245 230 209 / 80%); stroke: #8b6a4c; stroke-width: .35; }
+.km-compass .km-compass-inner { fill: none; stroke-dasharray: .6 .8; }
+.km-compass path { fill: #9a6f4c; } .km-compass .km-compass-alt { fill: #c9b59c; }
+.km-compass text { font-family: var(--km-display); font-size: 3px; fill: #7a5235; }
+.km-region { font-family: var(--km-display); font-size: 2.6px; letter-spacing: .35px; text-transform: uppercase; fill: rgb(122 82 53 / 55%); }
+.km-roads { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.km-roads path { fill: none; stroke: var(--km-road); stroke-width: 3; stroke-dasharray: 2 11; stroke-linecap: round; }
+
+.km .km-spot { position: absolute; transform-origin: 50% 90%; cursor: pointer; animation: km-pop .6s cubic-bezier(.2, .9, .3, 1.35) both; transition: opacity .4s ease-out; }
+.km-spot img { display: block; width: 100%; height: auto; transform-origin: 50% 90%; transition: transform .2s ease-out, filter .2s ease-out; }
+.km-spot:hover img, .km-spot:focus-visible img { transform: translateY(-6px) scale(1.03); filter: drop-shadow(0 8px 10px rgb(94 70 54 / 35%)) drop-shadow(0 0 14px rgb(235 201 142 / 80%)); }
+.km-spot:focus-visible { outline: none; }
+.km-spot:focus-visible .km-sign { outline: 3px solid var(--km-gold); outline-offset: 2px; }
+.km-sign { position: absolute; left: 50%; bottom: 1%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; padding: 2px 10px 3px; border: 2px solid var(--km-ink); border-radius: 6px; background: var(--km-wood); color: #fbf3e6; font-family: var(--km-display); font-size: clamp(11px, 1.3vw, 16px); line-height: 1.15; white-space: nowrap; }
+.km-sign small { font-family: var(--km-hand); font-size: .8em; color: #f3e2c4; } /* what the place is for */
+
+/* "Start here!" bubble over Town Square, only on the first visit */
+.km-start { position: absolute; left: 50%; top: -6%; translate: -50% 0; padding: 4px 12px; border: 2px solid var(--km-ink); border-radius: 999px; background: var(--km-gold); color: var(--km-ink); font-family: var(--km-hand); font-size: clamp(13px, 1.4vw, 18px); white-space: nowrap; box-shadow: 3px 3px 0 rgb(78 58 44 / 30%); animation: km-bob 1.8s ease-in-out infinite; pointer-events: none; }
+.km-start::after { content: ""; position: absolute; left: 50%; bottom: -8px; width: 12px; height: 12px; margin-left: -6px; background: var(--km-gold); border: 2px solid var(--km-ink); border-top: 0; border-left: 0; transform: rotate(45deg); }
+
+/* ---------- QUICK GUIDE: situation chips above the map ---------- */
+/* Desktop: title on the left, the quick guide (2 × 2 chips) on the right, so the map keeps its height */
+.km-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 12px 24px; padding: 0 3% 4px; }
+.km-top .km-head { padding: 0 0 6px; }
+.km-quick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 8px; }
+.km-quick-label { grid-column: 1 / -1; color: var(--km-seal); font-size: 20px; transform: rotate(-1.5deg); transform-origin: 0 50%; }
+.km .km-chip { display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 3px 14px 3px 6px; border: 1.5px solid var(--km-line); border-radius: 999px; background: var(--km-paper-hi); text-align: left; cursor: pointer; transition: border-color .15s, transform .15s; }
+.km .km-chip:hover:not(:disabled) { background: var(--km-paper-hi); border-color: var(--km-seal); transform: translateY(-2px); }
+.km .km-chip.is-on { border-color: var(--km-seal); background: rgb(168 95 62 / 10%); }
+.km-chip:focus-visible { outline: 3px solid var(--km-gold); outline-offset: 2px; }
+.km-chip img { width: 36px; height: 36px; object-fit: contain; }
+.km-chip b { display: block; font-family: var(--km-hand); font-weight: 400; font-size: 17px; line-height: 1.1; color: var(--km-ink); }
+.km-chip small { display: block; font-size: 13px; line-height: 1.1; color: var(--km-faded); letter-spacing: .04em; }
+.km-view.is-zoomed .km-spot:not(.is-on) { opacity: .45; }
+.km-view.is-zoomed .km-spot img { transform: none; filter: none; } /* no hover glow while zoomed */
+
+/* ---------- INTRO PANEL ---------- */
+.km-intro { position: absolute; top: 9%; right: 3%; bottom: 5%; z-index: 30; display: flex; flex-direction: column; gap: 10px; width: min(340px, 40%); overflow: auto; padding: 22px 24px; border: 2px solid var(--km-ink); border-radius: 10px; background: var(--km-paper-hi); box-shadow: 6px 6px 0 rgb(78 58 44 / 30%); animation: km-slide .45s cubic-bezier(.2, .8, .2, 1) .2s both; }
+.km-intro > img { align-self: center; width: 56%; height: auto; }
+.km-kind { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--km-faded); }
+.km-intro h2 { font-size: 30px; line-height: 1.1; }
+.km-intro p { color: var(--km-ink-soft); }
+.km-acts { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-top: auto; }
+.km .km-option { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 10px; align-items: center; width: 100%; min-height: 52px; padding: 6px 0; border-bottom: 1.5px dashed var(--km-line); text-align: left; font-family: var(--km-hand); font-size: 18px; cursor: pointer; }
+.km-option img { width: 44px; height: 44px; object-fit: contain; }
+.km-option small { display: block; color: var(--km-faded); font-size: 15px; }
+.km-option:hover b { text-decoration: none; }
+
+@keyframes km-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes km-pop { from { opacity: 0; transform: scale(.4) translateY(24px); } to { opacity: 1; transform: none; } }
+@keyframes km-rise { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
+@keyframes km-slide { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: none; } }
+
+/* ---------- PHONE: panel becomes a bottom sheet ---------- */
+@media (max-width: 860px) {
+  .km-paper { padding: 20px 2% 12px; }
+  /* the panel drops below the map instead of covering it */
+  .km-intro { position: static; width: auto; margin: 14px 4px 8px; overflow: visible; animation-name: km-rise; }
+  .km-intro > img { width: 28%; }
+  /* chips: two per row, the label on its own line */
+  .km-top { grid-template-columns: 1fr; }
+  .km-quick { grid-template-columns: 1fr; gap: 6px; }
+  .km .km-chip { min-height: 44px; }
+  .km-start { display: none; } /* the map is small here; the quick guide above already shows the way */
+  .km-sign small { display: none; } /* too small to read on a phone: the quick guide says it instead */
 }
 
-/* Màn hình hẹp: tách nhãn khỏi bản đồ để không bị cắt hoặc che nhau. */
-@media (max-width: 1199px) {
-  .home-heading { margin-bottom: 22px; }
-  .home-heading h1 { max-width: none; }
-  .map-frame { box-shadow: var(--shadow-paper); }
-  .destinations { position: static; display: grid; gap: 10px; padding: 14px; }
-  .destination { position: static; align-items: center; gap: 12px; width: 100%; padding: 8px; border-radius: var(--radius); }
-  .destination:hover:not(:disabled) { background: var(--color-tint); }
-  .destination__pin { position: static; transform: none; flex: 0 0 52px; width: 52px; height: 52px; }
-  .destination:hover .destination__pin, .destination:focus-visible .destination__pin { transform: none; }
-  .destination__card { flex: 1; min-width: 0; margin-left: 0; max-width: none; padding: 10px 12px; box-shadow: none; overflow-wrap: anywhere; }
-  .destination:hover .destination__card, .destination:focus-visible .destination__card { transform: none; box-shadow: none; }
-  .destination__title { font-size: 1.2rem; }
+/* ---------- APP LAYOUT: on a computer the whole map page fits one screen, no scrolling ---------- */
+/* The chain .kingdom → .route-stage → .km → sheet → paper → view is a column of flex boxes;
+   each one takes the space left over (flex: 1) and min-height: 0 lets it shrink.
+   .km-view is a size container, so the map inside can measure it with cqw / cqh units. */
+@media (min-width: 861px) and (min-height: 560px) {
+  .kingdom--home { height: 100dvh; overflow: hidden; }
+  .kingdom--home .site-footer { display: none; }
+  .kingdom--home .route-stage { flex: 1; min-height: 0; display: flex; }
+  .km { display: flex; flex-direction: column; min-height: 0; padding-block: 14px 16px; }
+  .km-sheet { flex: 1; min-height: 0; display: flex; flex-direction: column; width: 100%; max-width: 1560px; padding: 10px; } /* wider on big screens: the map grows with them */
+  /* Two columns: the title and quick guide on the left like a map legend, the map takes all the rest */
+  .km-paper { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(240px, 290px) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 18px; padding: 12px 14px 12px 22px; }
+  .km-top { grid-template-columns: 1fr; align-content: center; gap: 18px; padding: 0; }
+  .km-top .km-head h1 { font-size: clamp(28px, 2.8vw, 38px); }
+  .km-quick { grid-template-columns: 1fr; }
+  .km-view { display: flex; flex-direction: column; min-height: 0; width: 100%; padding-top: 0; container-type: size; }
+  /* biggest 16:10 map that fits the box, centred; 90% of the height leaves room for the Round Table roof */
+  .km-art { flex: none; width: min(100cqw, 100cqh * 1.6 * .9); margin: auto; }
+  .km-intro { top: 2%; bottom: 2%; } /* use the full height; long text scrolls inside the panel */
+  .km-intro > img { width: auto; max-width: 56%; max-height: 26cqh; } /* smaller picture on short screens so the button stays visible */
 }
-@media (min-width: 768px) and (max-width: 1199px) {
-  .destinations { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 20px; gap: 16px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .km *, .km *::before, .km *::after { animation: none !important; transition: none !important; }
 }
+
+/* Link-style buttons: plain text, a straight underline only on hover */
+.km .km-link:hover:not(:disabled) { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 5px; }
