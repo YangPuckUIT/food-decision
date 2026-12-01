@@ -5,6 +5,7 @@ import WelcomePage from './pages/WelcomePage'
 import OraclePage from './pages/OraclePage'
 import GroupPage from './pages/GroupPage'
 import LibraryPage from './pages/LibraryPage'
+import AdminPage from './pages/AdminPage'
 import Icon from './components/Icon'
 import { useLocationSearch, modeFromSearch, updateRoute } from './state/navigation'
 import './styles/shell.css'
@@ -44,8 +45,8 @@ export default function App() {
       <nav aria-label="Food selection navigation">{tabs.map(([key, icon, label]) => <button type="button" key={key} aria-current={mode === key ? 'page' : undefined} onClick={() => navigate(key)}><Icon name={icon} /><span>{label}</span></button>)}</nav>
     </div></header>
     <div key={mode} className="route-stage" data-route={mode}>
-      {mode === 'welcome' ? <WelcomePage onNavigate={navigate} /> : mode === 'home' ? <KingdomMap onNavigate={navigate} /> : mode === 'roll' ? <FoodRollPage onHome={() => navigate('home')} /> : mode === 'oracle' ? <OraclePage onHome={() => navigate('home')} /> : mode === 'group' ? <GroupPage onHome={() => navigate('home')} /> : mode === 'codex' ? <LibraryPage onNavigate={navigate} /> : null}
+      {mode === 'welcome' ? <WelcomePage onNavigate={navigate} /> : mode === 'home' ? <KingdomMap onNavigate={navigate} /> : mode === 'roll' ? <FoodRollPage onHome={() => navigate('home')} /> : mode === 'oracle' ? <OraclePage onHome={() => navigate('home')} /> : mode === 'group' ? <GroupPage onHome={() => navigate('home')} /> : mode === 'codex' ? <LibraryPage onNavigate={navigate} /> : mode === 'admin' ? <AdminPage onNavigate={navigate} /> : null}
     </div>
-    <footer className="site-footer"><Icon name="bowl" /><span>The Kingdom of What-to-Eat</span></footer>
+    <footer className="site-footer"><Icon name="bowl" /><span>The Kingdom of What-to-Eat</span><span aria-hidden="true">·</span><a className="site-footer__link" href="?page=admin" onClick={event => { event.preventDefault(); navigate('admin') }}>Royal Kitchen (staff)</a></footer>
   </div>
 }
