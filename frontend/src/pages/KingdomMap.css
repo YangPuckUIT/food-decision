@@ -112,6 +112,24 @@
   .km-sign small { display: none; } /* too small to read on a phone: the quick guide says it instead */
 }
 
+/* ---------- APP LAYOUT: on a computer the whole map page fits one screen, no scrolling ---------- */
+/* The chain .kingdom → .route-stage → .km → sheet → paper → view is a column of flex boxes;
+   each one takes the space left over (flex: 1) and min-height: 0 lets it shrink.
+   .km-view is a size container, so the map inside can measure it with cqw / cqh units. */
+@media (min-width: 861px) and (min-height: 560px) {
+  .kingdom--home { height: 100dvh; overflow: hidden; }
+  .kingdom--home .site-footer { display: none; }
+  .kingdom--home .route-stage { flex: 1; min-height: 0; display: flex; }
+  .km { display: flex; flex-direction: column; min-height: 0; padding-block: 14px 16px; }
+  .km-sheet { flex: 1; min-height: 0; display: flex; flex-direction: column; width: 100%; padding: 10px; }
+  .km-paper { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 14px 2% 10px; }
+  .km-view { flex: 1; min-height: 0; width: 100%; padding-top: 0; container-type: size; }
+  /* biggest 16:10 map that fits the box; the top margin leaves room for the Round Table roof */
+  .km-art { width: min(100cqw, 100cqh * 1.6 * .93); margin: 6cqh auto 0; }
+  .km-intro { top: 2%; bottom: 2%; } /* use the full height; long text scrolls inside the panel */
+  .km-intro > img { width: auto; max-width: 56%; max-height: 26cqh; } /* smaller picture on short screens so the button stays visible */
+}
+
 @media (prefers-reduced-motion: reduce) {
   .km *, .km *::before, .km *::after { animation: none !important; transition: none !important; }
 }
