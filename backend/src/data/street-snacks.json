@@ -1,0 +1,234 @@
+[
+  {
+    "name": "Banh Trang Tron",
+    "cuisine": "Vietnamese",
+    "meal": [
+      "Snack"
+    ],
+    "price": 25000,
+    "calories": 320,
+    "description": "Gathers in noisy flocks outside school gates after 4 PM. Shredded rice paper tossed with mango, quail eggs, dried beef and chili salt.",
+    "tags": [
+      "rice-paper",
+      "sweet-sour",
+      "after-school"
+    ],
+    "imageUrl": "",
+    "category": "street-snack",
+    "spicy": 2,
+    "fullness": 1
+  },
+  {
+    "name": "Banh Trang Nuong",
+    "cuisine": "Vietnamese",
+    "meal": [
+      "Snack",
+      "Dinner"
+    ],
+    "price": 20000,
+    "calories": 280,
+    "description": "The Da Lat pizza. Rice paper grilled over charcoal with egg, scallion and sausage until it crackles.",
+    "tags": [
+      "rice-paper",
+      "grilled",
+      "night-market"
+    ],
+    "imageUrl": "",
+    "category": "street-snack",
+    "spicy": 1,
+    "fullness": 1
+  },
+  {
+    "name": "Bot Chien",
+    "cuisine": "Vietnamese",
+    "meal": [
+      "Snack",
+      "Dinner"
+    ],
+    "price": 30000,
+    "calories": 450,
+    "description": "Cubes of rice cake fried golden, then wrapped in egg. Best eaten with a splash of sour soy sauce.",
+    "tags": [
+      "fried",
+      "egg",
+      "saigon"
+    ],
+    "imageUrl": "",
+    "category": "street-snack",
+    "spicy": 1,
+    "fullness": 2
+  },
+  {
+    "name": "Ca Vien Chien",
+    "cuisine": "Vietnamese",
+    "meal": [
+      "Snack"
+    ],
+    "price": 20000,
+    "calories": 300,
+    "description": "Fish balls on a stick, dipped in sweet chili sauce. Found wherever students wait for the bus.",
+    "tags": [
+      "fried",
+      "skewer",
+      "fish"
+    ],
+    "imageUrl": "",
+    "category": "street-snack",
+    "spicy": 1,
+    "fullness": 1
+  },
+  {
+    "name": "Nem Chua Ran",
+    "cuisine": "Vietnamese",
+    "meal": [
+      "Snack"
+    ],
+    "price": 30000,
+    "calories": 350,
+    "description": "Fermented pork rolls fried until crisp. A favorite of Hanoi's Old Quarter on rainy evenings.",
+    "tags": [
+      "fried",
+      "pork",
+      "hanoi"
+    ],
+    "imageUrl": "",
+    "category": "street-snack",
+    "spicy": 1,
+    "fullness": 1
+  },
+  {
+    "name": "Bo Bia",
+    "cuisine": "Vietnamese",
+    "meal": [
+      "Snack"
+    ],
+    "price": 15000,
+    "calories": 200,
+    "description": "Soft rolls of jicama, dried shrimp and sausage. Gentle and fresh, never in a hurry.",
+    "tags": [
+      "roll",
+      "fresh",
+      "saigon"
+    ],
+    "imageUrl": "",
+    "category": "street-snack",
+    "spicy": 0,
+    "fullness": 1
+  },
+  {
+    "name": "Bap Xao",
+    "cuisine": "Vietnamese",
+    "meal": [
+      "Snack"
+    ],
+    "price": 20000,
+    "calories": 260,
+    "description": "Sweet corn stir-fried with butter, dried shrimp and scallion. Smells like a school gate at sunset.",
+    "tags": [
+      "corn",
+      "butter",
+      "sweet"
+    ],
+    "imageUrl": "",
+    "category": "street-snack",
+    "spicy": 0,
+    "fullness": 1
+  },
+  {
+    "name": "Xoi Man",
+    "cuisine": "Vietnamese",
+    "meal": [
+      "Breakfast",
+      "Snack"
+    ],
+    "price": 25000,
+    "calories": 480,
+    "description": "Sticky rice crowned with Chinese sausage, shredded pork and fried shallots. Loyal and filling.",
+    "tags": [
+      "sticky-rice",
+      "breakfast",
+      "savory"
+    ],
+    "imageUrl": "",
+    "category": "street-snack",
+    "spicy": 0,
+    "fullness": 2
+  },
+  {
+    "name": "Oc Xao Me",
+    "cuisine": "Vietnamese",
+    "meal": [
+      "Snack",
+      "Dinner"
+    ],
+    "price": 60000,
+    "calories": 320,
+    "description": "Snails tossed in sticky tamarind sauce. Best hunted with friends and a toothpick.",
+    "tags": [
+      "snail",
+      "tamarind",
+      "sharing"
+    ],
+    "imageUrl": "",
+    "category": "street-snack",
+    "spicy": 1,
+    "fullness": 1
+  },
+  {
+    "name": "Che Ba Mau",
+    "cuisine": "Vietnamese",
+    "meal": [
+      "Snack"
+    ],
+    "price": 20000,
+    "calories": 300,
+    "description": "Three-color dessert: red beans, mung bean and pandan jelly under coconut milk and crushed ice.",
+    "tags": [
+      "dessert",
+      "sweet",
+      "cold"
+    ],
+    "imageUrl": "",
+    "category": "street-snack",
+    "spicy": 0,
+    "fullness": 1
+  },
+  {
+    "name": "Banh Flan",
+    "cuisine": "Vietnamese",
+    "meal": [
+      "Snack"
+    ],
+    "price": 15000,
+    "calories": 220,
+    "description": "Caramel custard served with crushed ice and a little black coffee. Small but very convincing.",
+    "tags": [
+      "dessert",
+      "caramel",
+      "coffee"
+    ],
+    "imageUrl": "",
+    "category": "street-snack",
+    "spicy": 0,
+    "fullness": 1
+  },
+  {
+    "name": "Khoai Lang Nuong",
+    "cuisine": "Vietnamese",
+    "meal": [
+      "Snack"
+    ],
+    "price": 15000,
+    "calories": 250,
+    "description": "Sweet potatoes roasted in their skins until the inside turns to honey. Warms the hands on cold nights.",
+    "tags": [
+      "roasted",
+      "sweet-potato",
+      "street"
+    ],
+    "imageUrl": "",
+    "category": "street-snack",
+    "spicy": 0,
+    "fullness": 2
+  }
+]

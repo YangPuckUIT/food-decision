@@ -104,3 +104,11 @@ Lead photos of Wikipedia articles, hosted on Wikimedia Commons under the license
 | Banh Mi Cha Ca | nsaum75¡שיחת!‎ | CC BY-SA 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:B%C3%A1nh_m%C3%AC_th%E1%BB%8Bt_n%C6%B0%E1%BB%9Bng.png) |
 | Bun Ca | Popo le Chien | CC BY-SA 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:Rice_vermicelli.jpg) |
 | Ga Kho Gung | Mkat | CC BY-SA 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:Thit-kho-tieu-1.jpg) |
+| Banh Flan | Cary Bass | CC BY-SA 2.5 | [Commons](https://commons.wikimedia.org/wiki/File:Homemade_Flan.jpg) |
+| Bo Bia | Theorb | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:Popiah_stall.JPG) |
+| Khoai Lang Nuong | 국립국어원 | CC BY-SA 2.0 kr | [Commons](https://commons.wikimedia.org/wiki/File:Gungoguma_(roasted_sweet_potatoes)_2.jpg) |
+| Ca Vien Chien | Wee Keat Chin | CC BY 2.0 | [Commons](https://commons.wikimedia.org/wiki/File:Processed_seafood_clipped.jpg) |
+| Banh Trang Tron | Memberofc1 | CC BY-SA 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:Vietnamese_%22banh_trang_tron%22.JPG) |
+| Xoi Man | Hoangkid | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:X%C3%B4i_%C4%91%E1%BB%97_xanh.jpg) |
+| Bot Chien | Phương Huy | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:M%C3%AC_x%C3%A0o_tr%E1%BB%A9ng_v%C3%A0_b%E1%BB%99t_chi%C3%AAn_%E1%BB%9F_B%C3%ACnh_T%C3%A2n_ng%C3%A0y_26_th%C3%A1ng_4_n%C4%83m_2020_%E1%BB%9F_B%C3%ACnh_T%C3%A2n_(5).jpg) |
+| Nem Chua Ran | Basile Morin | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Fermented_pork_wrapped_in_leaves.jpg) |

@@ -151,6 +151,8 @@ export default function KingdomMap({ onNavigate }) {
             )
           })}
         </nav>
+        {/* Staff entrance: the footer is hidden on computers, so the admin link lives here */}
+        <button type="button" className="km-link km-staff" onClick={() => onNavigate('admin')}>Staff: Royal Kitchen →</button>
         </div>
 
         <div className={`km-view ${open !== null ? 'is-zoomed' : ''}`}>
