@@ -38,12 +38,23 @@ export default function WelcomePage({ onNavigate }) {
   const heroRef = useRef(null)
   const sceneRef = useRef(null)
   const storyRef = useRef(null)
+  const notesRef = useRef(null)
   const [step, setStep] = useState(0)
 
   useEffect(() => {
     const root = rootRef.current
     const reduce = prefersReduced()
     const cleanups = []
+
+    // 0. Scroll snapping: a light scroll settles on the next section.
+    //    It is switched on for the whole page only while this page is open.
+    document.documentElement.classList.add('wl-snap')
+    cleanups.push(() => document.documentElement.classList.remove('wl-snap'))
+
+    // Hide the "scroll" hint once the visitor has started scrolling.
+    const onFirstScroll = () => root.classList.toggle('is-scrolled', window.scrollY > 80)
+    window.addEventListener('scroll', onFirstScroll, { passive: true })
+    cleanups.push(() => window.removeEventListener('scroll', onFirstScroll))
 
     // 1. Reveal elements with class "wl-rv" when they scroll into view.
     const reveals = root.querySelectorAll('.wl-rv')
@@ -112,12 +123,13 @@ export default function WelcomePage({ onNavigate }) {
   }, [])
 
   const scrollToPlaces = () => storyRef.current.scrollIntoView({ behavior: prefersReduced() ? 'auto' : 'smooth' })
+  const scrollToNext = () => notesRef.current.scrollIntoView({ behavior: prefersReduced() ? 'auto' : 'smooth', block: 'center' })
 
   return (
     <main className="wl" id="main-content" ref={rootRef}>
       <div className="wl-progress" aria-hidden="true"><i /><Star /></div>
 
-      <section className="wl-sheet"><div className="wl-in wl-hero" ref={heroRef}>
+      <section className="wl-sheet wl-snap-start"><div className="wl-in wl-hero" ref={heroRef}>
         <div className="wl-hero-text">
           <span className="wl-kick"><Star />The Kingdom of What-to-Eat</span>
           <h1 data-page-title tabIndex={-1}>
@@ -145,6 +157,11 @@ export default function WelcomePage({ onNavigate }) {
           <Star className="wl-sparkle" style={{ left: '30%', top: '86%', animationDelay: '-2s', width: 16, height: 16 }} />
           <Star className="wl-sparkle" style={{ left: '2%', top: '44%', animationDelay: '-.5s', width: 14, height: 14 }} />
         </div>
+        {/* Small hint that the page keeps going. It fades out once you start scrolling. */}
+        <button type="button" className="wl-hint" onClick={scrollToNext}>
+          <span>Scroll to explore</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+        </button>
       </div></section>
 
       <div className="wl-marq">
@@ -152,7 +169,7 @@ export default function WelcomePage({ onNavigate }) {
         <Marquee items={PLACE_NAMES} className="wl-marq-row--b" />
       </div>
 
-      <section className="wl-sheet"><div className="wl-in wl-sec">
+      <section className="wl-sheet wl-snap-center" ref={notesRef}><div className="wl-in wl-sec">
         <div className="wl-head wl-rv"><div><span className="wl-eyebrow">Sound familiar?</span><h2>The hardest question of the day</h2></div><p>Every lunch, every dinner. This is why the kingdom exists.</p></div>
         <div className="wl-notes">
           {NOTES.map(note => (
@@ -162,7 +179,7 @@ export default function WelcomePage({ onNavigate }) {
       </div></section>
 
       <section className="wl-sheet" ref={storyRef}><div className="wl-in wl-in--open">
-        <div className="wl-story-head"><div className="wl-head wl-rv"><div><span className="wl-eyebrow">How it works</span><h2>Four places, four ways to decide</h2></div><p>Scroll to walk past each place. They all share the same list of dishes.</p></div></div>
+        <div className="wl-story-head wl-snap-start"><div className="wl-head wl-rv"><div><span className="wl-eyebrow">How it works</span><h2>Four places, four ways to decide</h2></div><p>Scroll to walk past each place. They all share the same list of dishes.</p></div></div>
         <div className="wl-story">
           <div className="wl-stick"><div className="wl-stage">
             <span className="wl-orbit" />
