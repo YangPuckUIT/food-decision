@@ -4,6 +4,8 @@ const decisionRoutes = require("./routes/decisionRoutes");
 const foodRoutes = require("./routes/foodRoutes");
 const gachaRoutes = require("./routes/gachaRoutes");
 const ApiError = require("./utils/ApiError");
+const requireAdmin = require("./middleware/requireAdmin");
+const { check: checkAdmin } = require("./controllers/adminFoodController");
 
 const app = express();
 
@@ -21,6 +23,7 @@ app.get("/", (req, res) => {
 
 app.get("/api/health", (req, res) => res.json({ status: "ok" }));
 
+app.get("/api/admin/check", requireAdmin, checkAdmin);
 app.use("/api/foods", foodRoutes);
 app.use("/api/gacha", gachaRoutes);
 
@@ -30,6 +33,9 @@ app.use((error, req, res, next) => {
     if (res.headersSent) return next(error);
     if (error instanceof ApiError) {
         return res.status(error.status).json({ error: { code: error.code, message: error.message } });
+    }
+    if (error.name === "ValidationError" || error.name === "CastError") {
+        return res.status(400).json({ error: { code: "INVALID_INPUT", message: `Invalid input: ${Object.keys(error.errors || {})[0] || error.path || "body"}` } });
     }
     const malformed = error.type === "entity.parse.failed";
     const tooLarge = error.type === "entity.too.large";
