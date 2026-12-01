@@ -78,6 +78,7 @@
 .km-chip img { width: 36px; height: 36px; object-fit: contain; }
 .km-chip b { display: block; font-family: var(--km-hand); font-weight: 400; font-size: 17px; line-height: 1.1; color: var(--km-ink); }
 .km-chip small { display: block; font-size: 13px; line-height: 1.1; color: var(--km-faded); letter-spacing: .04em; }
+.km .km-staff { justify-self: start; align-self: start; color: var(--km-faded); font-size: 15px; } /* quiet: for the team, not for visitors */
 .km-view.is-zoomed .km-spot:not(.is-on) { opacity: .45; }
 .km-view.is-zoomed .km-spot img { transform: none; filter: none; } /* no hover glow while zoomed */
 
