@@ -28,3 +28,10 @@ export const getFoods = (options = {}) => request('/foods', options)
 export const getFood = (id, options = {}) => request(`/foods/${encodeURIComponent(id)}`, options)
 export const getRecommendations = (input, options = {}) => request('/recommendations', { ...options, method: 'POST', body: JSON.stringify(input) })
 export const getGroupDecision = (input, options = {}) => request('/group-decision', { ...options, method: 'POST', body: JSON.stringify(input) })
+
+// Admin (The Royal Kitchen): every call sends the kitchen key in the X-Admin-Key header.
+const admin = (key, options = {}) => ({ ...options, headers: { ...options.headers, 'X-Admin-Key': key } })
+export const checkAdmin = (key, options = {}) => request('/admin/check', admin(key, options))
+export const createFood = (food, key, options = {}) => request('/foods', admin(key, { ...options, method: 'POST', body: JSON.stringify(food) }))
+export const updateFood = (id, food, key, options = {}) => request(`/foods/${encodeURIComponent(id)}`, admin(key, { ...options, method: 'PUT', body: JSON.stringify(food) }))
+export const deleteFood = (id, key, options = {}) => request(`/foods/${encodeURIComponent(id)}`, admin(key, { ...options, method: 'DELETE' }))

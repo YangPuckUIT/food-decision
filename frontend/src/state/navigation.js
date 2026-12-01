@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 
-const MODES = ['welcome', 'home', 'roll', 'codex', 'oracle', 'group']
+const MODES = ['welcome', 'home', 'roll', 'codex', 'oracle', 'group', 'admin']
 const subscribe = callback => {
   window.addEventListener('popstate', callback)
   window.addEventListener('food-route', callback)

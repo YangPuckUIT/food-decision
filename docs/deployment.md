@@ -29,6 +29,7 @@ never put real values in source, logs, tickets, screenshots or PRs.
 | MONGO_URI | Private Atlas URI supplied by project owner |
 | MONGO_DB_NAME | Existing catalog database, confirmed by owner |
 | CLIENT_ORIGINS | Comma-separated exact frontend origins with scheme/port, no trailing slash |
+| ADMIN_KEY | Long random secret for the admin page; admin routes answer 503 when it is missing |
 | NODE_ENV | production on the host |
 
 The example database name is a placeholder, not authorization to create a new

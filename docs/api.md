@@ -1,8 +1,8 @@
 # Food Decision API
 
 Reference: Backend Brief, 14 November 2026. Development base URL:
-`http://localhost:3000`. All endpoints read the shared foods collection; no API
-writes. See [deployment](deployment.md) for configuration.
+`http://localhost:3000`. All public endpoints read the shared foods collection. Only the admin
+endpoints at the end of this file write to it. See [deployment](deployment.md) for configuration.
 
 ## Compatibility decisions
 
@@ -189,3 +189,64 @@ npx.cmd --yes --package=newman@6.2.1 newman run postman/Food-Decision.postman_co
 one moderate): body-parser, mongoose and qs. Dependency/lock versions are unchanged
 in this API work. Review and patch these before production deployment; the offline
 suite does not establish production security or live database connectivity.
+
+## Admin endpoints (add / edit / delete dishes)
+
+Used by the admin page (`?page=admin`). There are no user accounts: every admin
+request sends one shared key in the `X-Admin-Key` header. The server reads the
+real key from `ADMIN_KEY` in `backend/.env` (never commit it; set it as an
+environment variable on the host when deploying).
+
+| Situation | Response |
+| --- | --- |
+| `ADMIN_KEY` not set on the server | 503 `ADMIN_DISABLED` |
+| Header missing or wrong | 401 `UNAUTHORIZED` |
+| Same name already exists (case-insensitive) | 409 `DUPLICATE_FOOD` |
+| Malformed ID or invalid field | 400 `INVALID_INPUT`, message `Invalid input: <field>` |
+| Unknown ID | 404 `FOOD_NOT_FOUND` |
+
+### GET /api/admin/check
+
+200 `{ "data": { "ok": true } }` when the key is right. The admin page calls it
+before showing the tools.
+
+### POST /api/foods
+
+```json
+{
+  "name": "Bánh Tráng Trộn",
+  "price": 25000,
+  "category": "street-snack",
+  "spicy": 1,
+  "fullness": 1,
+  "calories": 350,
+  "description": "Rice paper salad with dried beef and quail eggs.",
+  "cuisine": "Vietnamese",
+  "meal": ["Snack"],
+  "tags": ["street-food"],
+  "imageUrl": "/images/foods/banh-trang-tron.jpg"
+}
+```
+
+| Field | Rule |
+| --- | --- |
+| name | required text, 1–80 characters, unique (case-insensitive) |
+| price | required integer VND, 1000–5000000 |
+| category | required slug: noodle-soup, rice, fast-food, hotpot-grill, street-snack, other |
+| spicy / fullness | required integers 0–2 / 1–3 |
+| calories | required integer 0–5000 |
+| description | required text, 1–300 characters |
+| cuisine | optional text up to 40 characters, default `Vietnamese` |
+| meal | optional non-empty array of Breakfast, Lunch, Dinner, Snack; default `["Lunch", "Dinner"]` |
+| tags | optional array of up to 10 short texts (stored lowercase), default `[]` |
+| imageUrl | optional `/images/foods/<slug>.(png|jpg|jpeg|webp)` or empty |
+
+Unknown fields are ignored. Success: 201 `{ "data": food }`.
+
+### PUT /api/foods/:id
+
+Same body and rules as POST; replaces every editable field. Success: 200 `{ "data": food }`.
+
+### DELETE /api/foods/:id
+
+Success: 200 `{ "data": { "_id": "..." } }`.
