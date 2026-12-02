@@ -238,7 +238,7 @@ export default function GroupPage({ onHome }) {
                           <div className="rt-arm" key={food.id} style={{ transform: `rotate(${d * 15}deg)`, opacity: a > 2 ? 0 : 1 - 0.18 * a, zIndex: 10 - a }}>
                             <button type="button" className={`rt-card ${d === 0 ? 'is-on' : ''}`} style={{ transform: `scale(${d === 0 ? 1.16 : 1 - 0.09 * a})` }}
                               aria-pressed={d === 0} aria-label={food.name} tabIndex={-1} onClick={() => { if (!spinning) { setSel(i); setWinner(null) } }}>
-                              <span className="rt-tape" /><FoodPhoto food={food} />{food.name}
+                              <span className="rt-tape" /><FoodPhoto food={food} small />{food.name}
                             </button>
                           </div>
                         )
