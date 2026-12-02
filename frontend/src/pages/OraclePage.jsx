@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import FoodPhoto from '../components/FoodPhoto'
+import FindNearby from '../components/FindNearby'
 import { getRecommendations } from '../api/foods'
 import { categories, categoryLabel, formatPrice, toggle } from '../foodPresentation'
 import useSessionState from '../hooks/useSessionState'
@@ -128,7 +129,7 @@ export default function OraclePage({ onHome }) {
             {gazing ? <p>The mist is moving…</p>
               : error ? <p>“The spirits are silent: {error}” <button type="button" className="or-link" onClick={ask}>Ask again</button></p>
                 : result && !result.length ? <p>“Thy purse is too light for any dish I know. Raise thy budget, traveler.”</p>
-                  : result ? <><b>{result[reading].food.name} · {categoryLabel(result[reading].food.category)}</b><p>“{prophecy(result[reading], reading)}”</p><span className="or-small">Tap a card to read its prophecy.</span></>
+                  : result ? <><b>{result[reading].food.name} · {categoryLabel(result[reading].food.category)}</b><p>“{prophecy(result[reading], reading)}”</p><FindNearby food={result[reading].food} className="or-link" /><span className="or-small">Tap a card to read its prophecy.</span></>
                     : <p>The cards lie face down until you ask.</p>}
           </div>
         </section>

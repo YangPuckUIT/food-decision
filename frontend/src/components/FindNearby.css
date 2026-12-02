@@ -1,0 +1,6 @@
+/* The pin + "Find it nearby" link. Colour and font come from the page's own link class. */
+.nearby { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; cursor: pointer; }
+.nearby svg { flex: none; width: 1.05em; height: 1.05em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+.nearby:hover { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 5px; }
+/* screen readers hear that it opens Google Maps; sighted visitors see the pin */
+.nearby__hint { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

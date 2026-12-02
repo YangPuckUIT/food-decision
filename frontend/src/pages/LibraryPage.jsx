@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import FoodPhoto from '../components/FoodPhoto'
+import FindNearby from '../components/FindNearby'
 import { getFood, getFoods } from '../api/foods'
 import { categories, categoryLabel, formatPrice } from '../foodPresentation'
 import useSessionState from '../hooks/useSessionState'
@@ -128,6 +129,7 @@ export default function LibraryPage({ onNavigate }) {
               {detailError && <p className="lb-notice">{detailError}</p>}
               <div className="lb-acts">
                 <button type="button" className="lb-link" onClick={() => toTower(shown)}>Roll at this price</button>
+                <FindNearby food={shown} className="lb-link" />
                 <button type="button" className="lb-btn" onClick={() => toTable(shown)}>Bring to Round Table</button>
               </div>
             </>
