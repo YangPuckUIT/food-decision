@@ -101,7 +101,7 @@ export default function LibraryPage({ onNavigate }) {
                   {list.map((food, i) => (
                     <button type="button" key={food._id} className="lb-card" aria-pressed={food._id === openId} style={{ '--tilt': `${[-2, 1.5, -1, 2, -1.5, 1][i % 6]}deg` }} onClick={() => open(food)}>
                       <span className="lb-tape" />
-                      <FoodPhoto food={food} />
+                      <FoodPhoto food={food} small />
                       <span className="lb-no">{number(foods.indexOf(food))}</span>
                       <span className="lb-name">{food.name}</span>
                       <span className="lb-price">{formatPrice(food.price)}</span>

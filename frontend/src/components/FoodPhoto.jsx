@@ -6,12 +6,14 @@ const photoSlug = name => name.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g
 
 // A dish photo inside a dashed frame. If no picture loads, the first letter shows instead.
 // Files are tried in this order:
+//   0. thumbs/<slug>.webp – only when `small` is set: a 280px copy, about 5× lighter, for grids and cards
 //   1. <slug>.jpg  – the stock photos (108 dishes have one), so most dishes need one request
 //   2. <slug>.webp – your own drawn art, for dishes without a photo
 //   3. imageUrl from the database (older seed data points to .png files that do not exist)
-export default function FoodPhoto({ food, className = '' }) {
-  const base = `/images/foods/${photoSlug(food.name)}`
-  const tries = [...new Set([`${base}.jpg`, `${base}.webp`, food.imageUrl].filter(Boolean))]
+export default function FoodPhoto({ food, className = '', small = false }) {
+  const slug = photoSlug(food.name)
+  const base = `/images/foods/${slug}`
+  const tries = [...new Set([small && `/images/foods/thumbs/${slug}.webp`, `${base}.jpg`, `${base}.webp`, food.imageUrl].filter(Boolean))]
 
   // Which file we are trying, remembered per dish. When the dish changes, we start again at 0.
   // We change React state instead of touching the <img> in the DOM ourselves: removing a node

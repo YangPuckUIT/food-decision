@@ -90,7 +90,7 @@ export default function FoodRollPage({ onHome }) {
           {food ? (
             <div className="st-result">
               <span className="st-tape" />
-              <FoodPhoto food={food} />
+              <FoodPhoto food={food} small />
               <div>
                 <span className="st-small">{restored ? 'Your last star' : 'The star chose'}</span>
                 <b>{food.name}</b>

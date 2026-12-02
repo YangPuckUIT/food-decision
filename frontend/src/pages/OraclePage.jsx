@@ -112,7 +112,7 @@ export default function OraclePage({ onHome }) {
                     <span className="or-face or-front">
                       {item && <>
                         <span className="or-rank">{['I', 'II', 'III'][i]}</span>
-                        <FoodPhoto food={item.food} />
+                        <FoodPhoto food={item.food} small />
                         <b>{item.food.name}</b>
                         <span className="or-meta">{formatPrice(item.food.price)}</span>
                         <span className="or-score">{item.score}%</span>
