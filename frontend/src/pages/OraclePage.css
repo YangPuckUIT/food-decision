@@ -100,3 +100,13 @@
 .or .or-link:hover:not(:disabled) { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 5px; }
 
 .or-prophecy .nearby { align-self: flex-start; margin: -4px 0 0 -4px; }
+
+/* "Or tell the Oracle in your own words": one compact row under the quote */
+.or-wish { display: flex; flex-direction: column; gap: 4px; }
+.or-wish label { color: var(--or-ink-soft); font-size: 17px; }
+.or-wish > div { display: flex; align-items: center; gap: 10px; }
+.or .or-wish input { flex: 1; min-height: 42px; padding: 6px 12px; border: 1.5px solid var(--or-lav); border-radius: 8px; background: var(--or-paper-hi); color: var(--or-ink); font-family: var(--or-hand); font-size: 18px; }
+.or .or-wish input:focus { border-color: var(--or-lav-deep); outline: 3px solid var(--or-gold); outline-offset: 1px; }
+.or .or-wish button { flex: none; color: var(--or-lav-deep); font-weight: 700; }
+.or-heard { margin: 0; color: var(--or-ink-soft); font-size: 16px; }
+.or-heard b { color: var(--or-lav-deep); font-weight: 700; }

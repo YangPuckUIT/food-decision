@@ -3,6 +3,7 @@ import FoodPhoto from '../components/FoodPhoto'
 import FindNearby from '../components/FindNearby'
 import { getRecommendations } from '../api/foods'
 import { categories, categoryLabel, formatPrice, toggle } from '../foodPresentation'
+import { readWish } from '../oracleWords'
 import useSessionState from '../hooks/useSessionState'
 import { budgetDraft, categoryList, snapshotValid } from '../state/session'
 import './OraclePage.css'
@@ -34,6 +35,8 @@ export default function OraclePage({ onHome }) {
   const [gazing, setGazing] = useState(false)
   const [error, setError] = useState('')
   const [reading, setReading] = useState(0) // which card's prophecy is shown
+  const [wish, setWish] = useState('') // what the visitor typed in their own words
+  const [heard, setHeard] = useState(null) // what the Oracle understood from it, shown under the box
   const request = useRef(null)
   useEffect(() => () => request.current?.abort(), [])
 
@@ -44,6 +47,22 @@ export default function OraclePage({ onHome }) {
 
   // Changing any answer clears the old prophecy.
   const change = action => { action(); setError('') }
+
+  // "Or tell the Oracle": read the typed wish and fill in the four answers below.
+  // Only the answers it recognised change; the visitor can still adjust them by hand.
+  function readTypedWish(event) {
+    event.preventDefault()
+    if (!wish.trim()) return
+    const found = readWish(wish)
+    const parts = []
+    change(() => {
+      if (found.budget !== null) { setBudget(found.budget); parts.push(formatPrice(found.budget)) }
+      if (found.categories.length) { setCats(found.categories); parts.push(found.categories.map(categoryLabel).join(' or ')) }
+      if (found.spicy !== null) { setSpicy(found.spicy); parts.push(`${SPICE[found.spicy]} spice`) }
+      if (found.fullness !== null) { setFullness(found.fullness); parts.push(HUNGER[found.fullness - 1]) }
+    })
+    setHeard(parts)
+  }
 
   async function ask() {
     if (gazing) return
@@ -69,6 +88,19 @@ export default function OraclePage({ onHome }) {
           <button type="button" className="or-link or-back" onClick={onHome}>← Back to the map</button>
           <h1 tabIndex={-1} data-page-title>Oracle’s Tent</h1>
           <p className="or-quote">“Answer four questions, traveler, and the crystal ball shall reveal thy meal.”</p>
+
+          {/* Shortcut: describe the wish in your own words; the Oracle fills in the answers below */}
+          <form className="or-wish" onSubmit={readTypedWish}>
+            <label htmlFor="or-wish-input">Or tell the Oracle in your own words</label>
+            <div>
+              <input id="or-wish-input" type="text" value={wish} maxLength={120} disabled={gazing} autoComplete="off"
+                placeholder="e.g. something soupy, a bit spicy, under 60k" onChange={event => setWish(event.target.value)} />
+              <button type="submit" className="or-link" disabled={gazing || !wish.trim()}>Read my wish</button>
+            </div>
+            {heard && <p className="or-heard" role="status">{heard.length
+              ? <>The Oracle heard: <b>{heard.join(' · ')}</b>. Check the answers below, then ask.</>
+              : 'The Oracle could not make out thy wish. Try words like soup, rice, spicy, light or 60k.'}</p>}
+          </form>
 
           <fieldset className="or-q" disabled={gazing}>
             <legend><span>I</span>How much can you spend?</legend>
