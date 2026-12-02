@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import FoodPhoto from './FoodPhoto'
+import FindNearby from './FindNearby'
 import { categoryLabel, formatPrice } from '../foodPresentation'
 import './FoodRollOverlay.css'
 
@@ -76,6 +77,7 @@ export default function FoodRollOverlay({ status, food, error, budget, skipped, 
           </div>
           <div className="sky-acts">
             <button type="button" className="sky-link" onClick={onClose}>Back to the tower</button>
+            <FindNearby food={food} className="sky-link" />
             <button type="button" className="sky-btn" onClick={onRetry}>Roll again</button>
           </div>
         </div>

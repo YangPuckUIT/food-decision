@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import FoodRollOverlay from '../components/FoodRollOverlay'
 import FoodPhoto from '../components/FoodPhoto'
+import FindNearby from '../components/FindNearby'
 import useFoodRoll from '../hooks/useFoodRoll'
 import useSessionState from '../hooks/useSessionState'
 import { getFoods } from '../api/foods'
@@ -95,7 +96,10 @@ export default function FoodRollPage({ onHome }) {
                 <span className="st-small">{restored ? 'Your last star' : 'The star chose'}</span>
                 <b>{food.name}</b>
                 <span className="st-meta">{categoryLabel(food.category)} · {formatPrice(food.price)}</span>
-                <button type="button" className="st-link" disabled={inFlight} onClick={() => roll(budget)}>Roll again</button>
+                <span className="st-row">
+                  <button type="button" className="st-link" disabled={inFlight} onClick={() => roll(budget)}>Roll again</button>
+                  <FindNearby food={food} className="st-link" />
+                </span>
               </div>
             </div>
           ) : <p className="st-hint">Brighter stars are dishes within your budget. Slide the budget and watch the sky change.</p>}

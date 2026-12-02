@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import FoodPhoto from '../components/FoodPhoto'
+import FindNearby from '../components/FindNearby'
 import { getFoods, getGroupDecision } from '../api/foods'
 import { categories, categoryLabel, formatPrice, ready, toggle } from '../foodPresentation'
 import useSessionState from '../hooks/useSessionState'
@@ -250,7 +251,7 @@ export default function GroupPage({ onHome }) {
                       <button type="button" className="rt-arrow" aria-label="Next dish" onClick={() => move(1)}>→</button>
                     </div>
                     <div className="rt-verdict-zone" role="status">
-                      {shownWinner ? <div className="rt-verdict">Tonight we eat: {shownWinner.name}</div>
+                      {shownWinner ? <><div className="rt-verdict">Tonight we eat: {shownWinner.name}</div><FindNearby food={shownWinner} className="rt-link" /></>
                         : <p className="rt-muted">{spinning ? 'The table is rolling…' : finalists.length > 1 ? 'Can’t agree? Let the table roll.' : 'Only one dish survived.'}</p>}
                     </div>
                     <div className="rt-acts">
