@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { wakeServer } from './api/foods'
 import FoodRollPage from './pages/FoodRollPage'
 import KingdomMap from './pages/KingdomMap'
 import WelcomePage from './pages/WelcomePage'
@@ -20,6 +21,14 @@ const tabs = [
 export default function App() {
   const search = useLocationSearch()
   const mode = modeFromSearch(search)
+  // Server waking up? (see api/foods.js) Show a small note so visitors know to wait.
+  const [waking, setWaking] = useState(false)
+  useEffect(() => {
+    wakeServer()
+    const onSlow = event => setWaking(event.detail)
+    window.addEventListener('api-slow', onSlow)
+    return () => window.removeEventListener('api-slow', onSlow)
+  }, [])
   const previousMode = useRef(mode)
   const pendingNavigation = useRef(false)
   useEffect(() => {
@@ -50,6 +59,7 @@ export default function App() {
       {mode === 'welcome' ? <WelcomePage onNavigate={navigate} /> : mode === 'home' ? <KingdomMap onNavigate={navigate} /> : mode === 'roll' ? <FoodRollPage onHome={() => navigate('home')} /> : mode === 'oracle' ? <OraclePage onHome={() => navigate('home')} /> : mode === 'group' ? <GroupPage onHome={() => navigate('home')} /> : mode === 'codex' ? <LibraryPage onNavigate={navigate} /> : mode === 'admin' ? <AdminPage onNavigate={navigate} /> : null}
       </ErrorBoundary>
     </div>
+    {waking && <p className="waking-note" role="status">The kingdom's kitchen is waking up… the first answer can take up to a minute.</p>}
     <footer className="site-footer"><Icon name="bowl" /><span>The Kingdom of What-to-Eat</span><span aria-hidden="true">·</span><a className="site-footer__link" href="?page=admin" onClick={event => { event.preventDefault(); navigate('admin') }}>Royal Kitchen (staff)</a></footer>
   </div>
 }

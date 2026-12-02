@@ -98,3 +98,8 @@
 .page-crash__acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 .page-crash button { border-color: #ebc98e; background: transparent; color: #f5e6d1; }
 .page-crash button:hover:not(:disabled) { background: rgb(235 201 142 / 18%); }
+
+/* "Server is waking up" note, shown while a request takes longer than 4 seconds */
+.waking-note { position: fixed; left: 50%; top: 74px; /* just under the header, clear of page buttons */ z-index: 60; translate: -50% 0; max-width: min(92vw, 560px); margin: 0; padding: 10px 18px; border: 1px solid #ebc98e; border-radius: 999px; background: #3a2c22; color: #f5e6d1; font-size: .95rem; text-align: center; box-shadow: 0 8px 20px rgb(0 0 0 / 35%); animation: waking-in .3s ease-out; }
+@keyframes waking-in { from { opacity: 0; translate: -50% -10px; } }
+@media (prefers-reduced-motion: reduce) { .waking-note { animation: none; } }
