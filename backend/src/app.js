@@ -1,4 +1,5 @@
 const express = require("express");
+const path = require("path");
 const cors = require("cors");
 const decisionRoutes = require("./routes/decisionRoutes");
 const foodRoutes = require("./routes/foodRoutes");
@@ -26,7 +27,7 @@ app.use(
 app.use(express.json());
 
 app.get("/", (req, res) => {
-  res.send("Food Decision API is running!");
+  res.sendFile(path.join(__dirname, "../public/index.html"));
 });
 
 app.get("/api/health", (req, res) => res.json({ status: "ok" }));
