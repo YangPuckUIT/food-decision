@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Food Decision API: REST endpoints for the food catalog, random picks by budget, recommendations and group filtering."
+    />
+    <title>Food Decision API</title>
+
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #ffffff;
+        --text: #1b1f24;
+        --muted: #59636e;
+        --border: #d8dde3;
+        --code-bg: #f3f5f7;
+        --link: #0b57b0;
+        --link-hover: #083f80;
+        --focus: #0b57b0;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #14171a;
+          --text: #e6e9ec;
+          --muted: #9aa4af;
+          --border: #2b3138;
+          --code-bg: #1d2227;
+          --link: #6cb0ff;
+          --link-hover: #9ccaff;
+          --focus: #6cb0ff;
+        }
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        -webkit-text-size-adjust: 100%;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family:
+          "Segoe UI Variable Text",
+          "Segoe UI",
+          system-ui,
+          -apple-system,
+          "Helvetica Neue",
+          Arial,
+          sans-serif;
+        font-size: 16px;
+        line-height: 1.6;
+      }
+
+      code,
+      .mono {
+        font-family:
+          ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas,
+          "Liberation Mono", monospace;
+        font-size: 0.875em;
+      }
+
+      a {
+        color: var(--link);
+        text-underline-offset: 3px;
+      }
+
+      a:hover {
+        color: var(--link-hover);
+      }
+
+      a:focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
+        border-radius: 2px;
+      }
+
+      .page {
+        width: min(100% - 40px, 760px);
+        margin: 0 auto;
+        padding: 56px 0 48px;
+      }
+
+      h1 {
+        margin: 0 0 12px;
+        font-size: 2rem;
+        font-weight: 650;
+        line-height: 1.2;
+        letter-spacing: -0.015em;
+      }
+
+      h2 {
+        margin: 48px 0 12px;
+        font-size: 1.125rem;
+        font-weight: 650;
+        line-height: 1.3;
+      }
+
+      p {
+        margin: 0 0 12px;
+        max-width: 62ch;
+      }
+
+      .lead {
+        color: var(--muted);
+        font-size: 1.0625rem;
+      }
+
+      dl.links {
+        display: grid;
+        grid-template-columns: max-content 1fr;
+        gap: 10px 28px;
+        margin: 32px 0 0;
+        padding-top: 20px;
+        border-top: 1px solid var(--border);
+      }
+
+      dl.links dt {
+        color: var(--muted);
+      }
+
+      dl.links dd {
+        margin: 0;
+        overflow-wrap: anywhere;
+      }
+
+      code.inline {
+        padding: 1px 6px;
+        border-radius: 4px;
+        background: var(--code-bg);
+      }
+
+      .table-wrap {
+        overflow-x: auto;
+        border-top: 1px solid var(--border);
+      }
+
+      table {
+        width: 100%;
+        min-width: 560px;
+        border-collapse: collapse;
+        font-size: 0.9375rem;
+      }
+
+      th,
+      td {
+        padding: 9px 16px 9px 0;
+        border-bottom: 1px solid var(--border);
+        text-align: left;
+        vertical-align: top;
+      }
+
+      th {
+        color: var(--muted);
+        font-weight: 600;
+        font-size: 0.875rem;
+      }
+
+      td.method {
+        width: 4.5em;
+        font-weight: 600;
+      }
+
+      td.path {
+        white-space: nowrap;
+      }
+
+      td.access {
+        white-space: nowrap;
+        color: var(--muted);
+      }
+
+      footer {
+        margin-top: 56px;
+        padding-top: 20px;
+        border-top: 1px solid var(--border);
+        color: var(--muted);
+        font-size: 0.875rem;
+      }
+
+      @media (max-width: 560px) {
+        .page {
+          width: min(100% - 32px, 760px);
+          padding-top: 36px;
+        }
+
+        h1 {
+          font-size: 1.625rem;
+        }
+
+        dl.links {
+          grid-template-columns: 1fr;
+          gap: 2px;
+        }
+
+        dl.links dd {
+          margin-bottom: 12px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <main class="page">
+      <h1>Food Decision API</h1>
+      <p class="lead">
+        REST API behind the Food Decision app. It serves the food catalog, picks
+        a random dish within a budget, ranks recommendations, and filters dishes
+        for a group. All responses are JSON.
+      </p>
+
+      <dl class="links">
+        <dt>Base URL</dt>
+        <dd><code>https://api.fooddecision.dev</code></dd>
+
+        <dt>Documentation</dt>
+        <dd><a href="/api-docs/">Interactive API reference (Swagger UI)</a></dd>
+
+        <dt>Status</dt>
+        <dd><a href="/api/health">GET /api/health</a></dd>
+      </dl>
+
+      <h2>Endpoints</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Method</th>
+              <th scope="col">Path</th>
+              <th scope="col">Description</th>
+              <th scope="col">Access</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="method mono">GET</td>
+              <td class="path"><code>/</code></td>
+              <td>Landing page (this page)</td>
+              <td class="access">Public</td>
+            </tr>
+            <tr>
+              <td class="method mono">GET</td>
+              <td class="path"><code>/api/health</code></td>
+              <td>Service health check</td>
+              <td class="access">Public</td>
+            </tr>
+            <tr>
+              <td class="method mono">GET</td>
+              <td class="path"><code>/api/foods</code></td>
+              <td>List all foods, cheapest first</td>
+              <td class="access">Public</td>
+            </tr>
+            <tr>
+              <td class="method mono">GET</td>
+              <td class="path"><code>/api/foods/random</code></td>
+              <td>Random food, with optional filters</td>
+              <td class="access">Public</td>
+            </tr>
+            <tr>
+              <td class="method mono">GET</td>
+              <td class="path"><code>/api/foods/{id}</code></td>
+              <td>Get one food by ID</td>
+              <td class="access">Public</td>
+            </tr>
+            <tr>
+              <td class="method mono">GET</td>
+              <td class="path"><code>/api/gacha</code></td>
+              <td>Random food within a budget</td>
+              <td class="access">Public</td>
+            </tr>
+            <tr>
+              <td class="method mono">POST</td>
+              <td class="path"><code>/api/recommendations</code></td>
+              <td>
+                Top three foods for a budget, category, spice and fullness
+              </td>
+              <td class="access">Public</td>
+            </tr>
+            <tr>
+              <td class="method mono">POST</td>
+              <td class="path"><code>/api/group-decision</code></td>
+              <td>Split candidate foods into finalists and eliminated</td>
+              <td class="access">Public</td>
+            </tr>
+            <tr>
+              <td class="method mono">GET</td>
+              <td class="path"><code>/api/admin/check</code></td>
+              <td>Verify an admin key</td>
+              <td class="access">Admin key</td>
+            </tr>
+            <tr>
+              <td class="method mono">POST</td>
+              <td class="path"><code>/api/foods</code></td>
+              <td>Create a food</td>
+              <td class="access">Admin key</td>
+            </tr>
+            <tr>
+              <td class="method mono">PUT</td>
+              <td class="path"><code>/api/foods/{id}</code></td>
+              <td>Replace a food</td>
+              <td class="access">Admin key</td>
+            </tr>
+            <tr>
+              <td class="method mono">DELETE</td>
+              <td class="path"><code>/api/foods/{id}</code></td>
+              <td>Delete a food</td>
+              <td class="access">Admin key</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Authentication</h2>
+      <p>
+        Public endpoints need no credentials. Admin endpoints require the shared
+        key in the <code class="inline">X-Admin-Key</code> request header. A
+        missing or wrong key returns <code class="inline">401</code>.
+      </p>
+
+      <h2>Errors</h2>
+      <p>
+        Errors use one shape:
+        <code class="inline">{ "error": { "code": "…", "message": "…" } }</code
+        >. The full list of codes is in the API reference.
+      </p>
+
+      <footer>Food Decision API</footer>
+    </main>
+  </body>
+</html>
