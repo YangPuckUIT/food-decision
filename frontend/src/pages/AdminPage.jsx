@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { checkAdmin, createFood, deleteFood, getFoods, updateFood } from '../api/foods'
 import { categories, categoryLabel, formatPrice } from '../foodPresentation'
 import './AdminPage.css'
@@ -26,6 +26,49 @@ const toBody = form => ({
 // Fold accents so "pho" finds "Phở".
 const fold = text => text.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase()
 
+const SORTS = { price: 'Cheapest first', name: 'A to Z', newest: 'Newest first' }
+const sorters = {
+  price: (a, b) => a.price - b.price || a.name.localeCompare(b.name),
+  name: (a, b) => a.name.localeCompare(b.name),
+  newest: (a, b) => String(b._id).localeCompare(String(a._id)), // MongoDB ids grow with time
+}
+const PRICE_BANDS = [['Under 30.000đ', 0, 30000], ['30.000đ to 50.000đ', 30000, 50000], ['50.000đ to 100.000đ', 50000, 100000], ['100.000đ and up', 100000, Infinity]]
+
+// The ledger: count the dishes by type, spice, fullness and price. Nothing is stored,
+// it is worked out from the list we already have, so it is always up to date.
+function ledger(foods) {
+  const total = foods.length || 1
+  const row = (label, list, key) => ({ label, key, count: list.length, share: list.length / total,
+    avg: list.length ? Math.round(list.reduce((sum, food) => sum + food.price, 0) / list.length) : 0 })
+  return {
+    types: categories.map(([key, label]) => row(label, foods.filter(food => food.category === key), key)),
+    spice: SPICY.map((label, i) => row(label, foods.filter(food => food.spicy === i))),
+    fullness: FULLNESS.map((label, i) => row(label, foods.filter(food => food.fullness === i + 1))),
+    prices: PRICE_BANDS.map(([label, min, max]) => row(label, foods.filter(food => food.price >= min && food.price < max))),
+  }
+}
+
+function LedgerTable({ title, rows, onPick }) {
+  return (
+    <table className="ad-table">
+      <caption>{title}</caption>
+      <thead><tr><th scope="col">Group</th><th scope="col">Dishes</th><th scope="col">Share</th><th scope="col">Avg. price</th></tr></thead>
+      <tbody>
+        {rows.map(item => (
+          <tr key={item.label}>
+            <th scope="row">{onPick && item.key
+              ? <button type="button" className="ad-link" onClick={() => onPick(item.key)} title={`Show the ${item.label} dishes`}>{item.label}</button>
+              : item.label}</th>
+            <td>{item.count}</td>
+            <td><span className="ad-bar" aria-hidden="true"><i style={{ width: `${Math.round(item.share * 100)}%` }} /></span>{Math.round(item.share * 100)}%</td>
+            <td>{item.count ? formatPrice(item.avg) : '–'}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
+}
+
 export default function AdminPage({ onNavigate }) {
   const [key, setKey] = useState(readKey)
   const [unlocked, setUnlocked] = useState(false)
@@ -37,6 +80,12 @@ export default function AdminPage({ onNavigate }) {
   const [confirmId, setConfirmId] = useState(null) // dish waiting for "yes, delete"
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState(null) // { kind: 'ok' | 'error', text }
+  const [status, setStatus] = useState('loading') // dish list: 'loading' | 'ready' | 'error'
+  const [reload, setReload] = useState(0) // bump to fetch the list again
+  const [view, setView] = useState('dishes') // left page: 'dishes' or 'ledger'
+  const [type, setType] = useState('all') // category filter
+  const [sort, setSort] = useState('price')
+  const formRef = useRef(null)
 
   // A saved key from earlier in this tab: check it is still right.
   useEffect(() => {
@@ -55,11 +104,11 @@ export default function AdminPage({ onNavigate }) {
     const controller = new AbortController()
     getFoods({ signal: controller.signal }).then(result => {
       if (controller.signal.aborted) return
-      if (result.error) setMessage({ kind: 'error', text: result.error.message })
-      else setFoods(result.data)
+      if (result.error) { setStatus('error'); setMessage({ kind: 'error', text: result.error.message }) }
+      else { setFoods(result.data); setStatus('ready') }
     })
     return () => controller.abort()
-  }, [unlocked])
+  }, [unlocked, reload])
 
   // Every API answer goes through here: a wrong key locks the page again.
   function handleError(error) {
@@ -78,10 +127,15 @@ export default function AdminPage({ onNavigate }) {
     saveKey(typed); setKey(typed); setKeyInput(''); setMessage(null); setUnlocked(true)
   }
 
-  function lock() { saveKey(''); setKey(''); setUnlocked(false); setFoods([]) }
+  function lock() { saveKey(''); setKey(''); setUnlocked(false); setFoods([]); setStatus('loading') }
 
   function startNew() { setEditing(null); setForm(EMPTY); setMessage(null) }
-  function startEdit(food) { setEditing(food._id); setForm(toForm(food)); setConfirmId(null); setMessage(null) }
+  function startEdit(food) {
+    setEditing(food._id); setForm(toForm(food)); setConfirmId(null); setMessage(null)
+    // On a phone the form sits below the list, so scroll to it or nothing seems to happen.
+    if (window.matchMedia('(max-width: 860px)').matches) formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+  function pickType(key) { setType(key); setView('dishes'); setQuery('') }
   const set = (field, value) => setForm(current => ({ ...current, [field]: value }))
   const toggleMeal = meal => set('meal', form.meal.includes(meal) ? form.meal.filter(m => m !== meal) : [...form.meal, meal])
 
@@ -94,7 +148,7 @@ export default function AdminPage({ onNavigate }) {
     setBusy(false)
     if (result.error) { handleError(result.error); return }
     const saved = result.data
-    setFoods(list => (editing ? list.map(food => food._id === saved._id ? saved : food) : [...list, saved]).sort((a, b) => a.price - b.price || a.name.localeCompare(b.name)))
+    setFoods(list => editing ? list.map(food => food._id === saved._id ? saved : food) : [...list, saved])
     setMessage({ kind: 'ok', text: editing ? `Saved changes to ${saved.name}.` : `${saved.name} joined the kingdom.` })
     setEditing(saved._id); setForm(toForm(saved))
   }
@@ -133,7 +187,12 @@ export default function AdminPage({ onNavigate }) {
   }
 
   // ---------- Unlocked: list on the left, form on the right ----------
-  const shown = foods.filter(food => fold(food.name).includes(fold(query.trim())))
+  const counts = Object.fromEntries(categories.map(([key]) => [key, foods.filter(food => food.category === key).length]))
+  const shown = foods
+    .filter(food => type === 'all' || food.category === type)
+    .filter(food => fold(food.name).includes(fold(query.trim())))
+    .sort(sorters[sort])
+  const stats = ledger(foods)
   return (
     <main id="main-content" className="ad">
       <div className="ad-book">
@@ -146,33 +205,72 @@ export default function AdminPage({ onNavigate }) {
             <h1 data-page-title tabIndex={-1}>The Royal Kitchen</h1>
             <span className="ad-muted">{foods.length} dishes</span>
           </div>
-          <label className="ad-field">
-            <span>Find a dish</span>
-            <input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="e.g. pho" />
-          </label>
-          <ul className="ad-list">
-            {shown.map(food => (
-              <li key={food._id} className={editing === food._id ? 'is-on' : ''}>
-                <span className="ad-name"><b>{food.name}</b><small>{categoryLabel(food.category)} · {formatPrice(food.price)}</small></span>
-                {confirmId === food._id ? (
-                  <span className="ad-confirm" role="group" aria-label={`Delete ${food.name}?`}>
-                    <span>Delete?</span>
-                    <button type="button" className="ad-danger" disabled={busy} onClick={() => remove(food)}>Yes</button>
-                    <button type="button" className="ad-link" onClick={() => setConfirmId(null)}>No</button>
-                  </span>
-                ) : (
-                  <span className="ad-row-acts">
-                    <button type="button" className="ad-link" onClick={() => startEdit(food)} aria-label={`Edit ${food.name}`}>Edit</button>
-                    <button type="button" className="ad-link ad-del" onClick={() => setConfirmId(food._id)} aria-label={`Delete ${food.name}`}>Delete</button>
-                  </span>
-                )}
-              </li>
-            ))}
-            {shown.length === 0 && <li className="ad-muted">No dish matches “{query}”.</li>}
-          </ul>
+
+          <div className="ad-tabs" role="tablist" aria-label="Left page">
+            <button type="button" role="tab" aria-selected={view === 'dishes'} className={view === 'dishes' ? 'is-on' : ''} onClick={() => setView('dishes')}>Dishes</button>
+            <button type="button" role="tab" aria-selected={view === 'ledger'} className={view === 'ledger' ? 'is-on' : ''} onClick={() => setView('ledger')}>Ledger</button>
+          </div>
+
+          {status === 'loading' && <p className="ad-muted" role="status">Fetching the dishes… The free server can take up to a minute to wake up.</p>}
+          {status === 'error' && (
+            <div className="ad-acts">
+              <p className="ad-muted">The dish list did not load.</p>
+              <button type="button" className="ad-link" onClick={() => { setMessage(null); setStatus('loading'); setReload(n => n + 1) }}>Try again</button>
+            </div>
+          )}
+
+          {status === 'ready' && view === 'dishes' && <>
+            <label className="ad-field">
+              <span>Find a dish</span>
+              <input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="e.g. pho" />
+            </label>
+            <div className="ad-filter" role="group" aria-label="Filter by type">
+              <button type="button" className={type === 'all' ? 'is-on' : ''} aria-pressed={type === 'all'} onClick={() => setType('all')}>All <small>{foods.length}</small></button>
+              {categories.map(([key, label]) => (
+                <button key={key} type="button" className={type === key ? 'is-on' : ''} aria-pressed={type === key} onClick={() => setType(key)}>{label} <small>{counts[key]}</small></button>
+              ))}
+            </div>
+            <div className="ad-between">
+              <span className="ad-muted">Showing {shown.length}</span>
+              <label className="ad-sort"><span>Sort</span>
+                <select value={sort} onChange={event => setSort(event.target.value)}>
+                  {Object.entries(SORTS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                </select></label>
+            </div>
+            <ul className="ad-list">
+              {shown.map(food => (
+                <li key={food._id} className={editing === food._id ? 'is-on' : ''}>
+                  <span className="ad-name"><b>{food.name}</b><small>{categoryLabel(food.category)} · {formatPrice(food.price)} · {SPICY[food.spicy] ?? '?'} · {FULLNESS[food.fullness - 1] ?? '?'}</small></span>
+                  {confirmId === food._id ? (
+                    <span className="ad-confirm" role="group" aria-label={`Delete ${food.name}?`}>
+                      <span>Delete?</span>
+                      <button type="button" className="ad-danger" disabled={busy} onClick={() => remove(food)}>Yes</button>
+                      <button type="button" className="ad-link" onClick={() => setConfirmId(null)}>No</button>
+                    </span>
+                  ) : (
+                    <span className="ad-row-acts">
+                      <button type="button" className="ad-link" onClick={() => startEdit(food)} aria-label={`Edit ${food.name}`}>Edit</button>
+                      <button type="button" className="ad-link ad-del" onClick={() => setConfirmId(food._id)} aria-label={`Delete ${food.name}`}>Delete</button>
+                    </span>
+                  )}
+                </li>
+              ))}
+              {shown.length === 0 && <li className="ad-muted">No dish matches this search.</li>}
+            </ul>
+          </>}
+
+          {status === 'ready' && view === 'ledger' && (
+            <div className="ad-ledger">
+              <p className="ad-muted">Counted from all {foods.length} dishes, so it is always up to date. Tap a type to see its dishes.</p>
+              <LedgerTable title="By type" rows={stats.types} onPick={pickType} />
+              <LedgerTable title="By spice" rows={stats.spice} />
+              <LedgerTable title="By fullness" rows={stats.fullness} />
+              <LedgerTable title="By price" rows={stats.prices} />
+            </div>
+          )}
         </section>
 
-        <section className="ad-page ad-page--right">
+        <section className="ad-page ad-page--right" ref={formRef}>
           <div className="ad-between">
             <h2>{editing ? `Edit: ${foods.find(food => food._id === editing)?.name || form.name}` : 'Add a new dish'}</h2>
             {editing && <button type="button" className="ad-link" onClick={startNew}>+ New dish</button>}
