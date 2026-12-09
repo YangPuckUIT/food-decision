@@ -40,7 +40,7 @@
 .lb input.lb-search:not([type=checkbox]):focus { outline: 3px solid var(--lb-gold); outline-offset: 2px; }
 
 /* Grid of polaroid cards; scrolls inside the page so the book keeps its shape */
-.lb-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 14px; max-height: 470px; margin: 4px -8px 0; padding: 14px 8px 8px; overflow-y: auto; }
+.lb-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: max-content; gap: 18px 14px; max-height: 470px; margin: 4px -8px 0; padding: 14px 8px 8px; overflow-y: auto; }
 .lb .lb-card { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 3px; padding: 8px 8px 10px; background: var(--lb-paper-hi); box-shadow: 2px 5px 10px rgb(0 0 0 / 16%); text-align: left; transform: rotate(var(--tilt)); transition: transform .2s ease-out, box-shadow .2s; }
 .lb .lb-card:hover:not(:disabled) { transform: rotate(0) translateY(-3px); box-shadow: 3px 9px 16px rgb(0 0 0 / 20%); }
 .lb .lb-card[aria-pressed="true"] { outline: 3px solid var(--lb-ink); outline-offset: 2px; }
